@@ -309,10 +309,16 @@ hr.rule {
     border-collapse: collapse;
     margin: 1.5rem 0;
     font-size: 0.95rem;
-    display: block;
-    overflow-x: auto;
     border: 1px solid var(--ink-faint);
   }
+
+/* On narrow screens let wide tables scroll instead of overflowing the page. */
+@media (max-width: 40rem) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+}
 
 .prose thead {
   border-bottom: 2px solid var(--ink);
