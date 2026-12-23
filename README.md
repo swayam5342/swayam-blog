@@ -1,4 +1,4 @@
-# swayam.dev
+# swayam.li
 
 A minimal personal blog and project log, built with [Astro](https://astro.build).
 
