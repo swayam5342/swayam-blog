@@ -3,6 +3,10 @@ import fibonacciAsm from './examples/fibonacci.asm?raw';
 import calculatorAsm from './examples/calculator.asm?raw';
 import echoAsm from './examples/echo.asm?raw';
 import timerAsm from './examples/timer_ticks.asm?raw';
+import triangleAsm from './examples/screen_triangle.asm?raw';
+import weaveAsm from './examples/screen_weave.asm?raw';
+import drawAsm from './examples/screen_draw.asm?raw';
+import snakeAsm from './examples/screen_snake.asm?raw';
 
 export interface Example {
   id: string;
@@ -33,4 +37,8 @@ export const EXAMPLES: Example[] = [
   },
   { id: 'echo', name: 'Echo keyboard input', page: 0x03, source: echoAsm },
   { id: 'timer', name: 'Timer interrupts', page: 0x00, source: timerAsm },
+  { id: 'triangle', name: 'Screen: triangle', page: 0x40, source: triangleAsm },
+  { id: 'weave', name: 'Screen: moving weave', page: 0x40, source: weaveAsm },
+  { id: 'draw', name: 'Screen: draw with keys', page: 0x40, source: drawAsm },
+  { id: 'snake', name: 'Screen: snake', page: 0x20, source: snakeAsm },
 ];

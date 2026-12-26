@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 import { assemble } from '../src/logic/asm6502/assembler.ts';
+import { SCREEN, SCREEN_BYTES, SIDE, toPixels } from '../src/logic/asm6502/screen.ts';
 import { SAND } from '../src/logic/grain/elements.js';
 import * as grain from '../src/logic/grain/engine.js';
 import { combine, randomKey } from '../src/logic/keys.ts';
@@ -59,6 +60,24 @@ test('6502: the hello example assembles, runs and halts', async () => {
   const text = Buffer.from(m.HEAPU8.slice(call('emu_out_ptr'), call('emu_out_ptr') + call('emu_out_len'))).toString();
   assert.equal(call('emu_halted'), 1);
   assert.match(text, /\w{3,}/);
+});
+
+test('6502: the screen programs assemble, and the triangle gets every pixel right', async () => {
+  const folder = new URL('../src/logic/asm6502/examples/', import.meta.url);
+  const [triangle] = ['triangle', 'weave', 'draw', 'snake'].map((name) => {
+    const out = assemble(fs.readFileSync(new URL(`screen_${name}.asm`, folder), 'utf8'));
+    assert.deepEqual(out.errors, [], name);
+    return out;
+  });
+  const m = await (await import(new URL('../public/emu6502/emu6502.mjs', import.meta.url).href)).default();
+  const at = m._malloc(0x10000);
+  m._emu_init();
+  for (const s of triangle.segments) { m.HEAPU8.set(s.bytes, at); m._emu_load(at, s.bytes.length, s.addr); }
+  m._emu_reset(triangle.entry);
+  m._emu_run_cycles(20_000_000);
+  const pixels = new Uint32Array(SIDE * SIDE), from = m._emu_mem() + SCREEN;
+  toPixels(m.HEAPU8.subarray(from, from + SCREEN_BYTES), Uint32Array.from([0, 1, 2, 3]), pixels);
+  for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) assert.equal(pixels[y * SIDE + x], x & y ? 0 : y >> 6 || 2, `pixel ${x}, ${y}`);
 });
 
 test('thompson: agrees with RegExp', () => {

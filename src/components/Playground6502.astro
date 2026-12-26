@@ -67,6 +67,19 @@ import '../styles/playground.css';
     </section>
 
     <div class="pg-side">
+      <section class="pg-pane" aria-label="Screen">
+        <h2 class="pg-h">
+          Screen <span class="pg-hint">$4000–$7FFF · click it to send keys</span>
+        </h2>
+        <canvas
+          id="pg-screen"
+          class="pg-screen"
+          width="256"
+          height="256"
+          role="img"
+          aria-label="The program's screen, 256 by 256 pixels"></canvas>
+      </section>
+
       <section class="pg-pane" aria-label="Console">
         <h2 class="pg-h">
           Console <span class="pg-hint">$FF00 out · $FF01/$FF02 in</span>
@@ -127,6 +140,7 @@ import '../styles/playground.css';
           <button class="pg-btn pg-small" data-page="00">Zero page</button>
           <button class="pg-btn pg-small" data-page="01">Stack</button>
           <button class="pg-btn pg-small" data-page="code">Program</button>
+          <button class="pg-btn pg-small" data-page="40">Screen</button>
           <button class="pg-btn pg-small" data-page="FF">I/O</button>
         </div>
         <pre id="pg-mem" class="pg-mem" aria-label="Memory hex dump"></pre>
@@ -200,6 +214,31 @@ loop:  LDA #LIMIT
           The IRQ vector lives at <code>$FFFE</code>: put <code
             >.word handler</code
           > there under an{' '}<code>ORG $FFFE</code>. The Timer example does exactly this.
+        </p>
+      </div>
+      <div>
+        <h3>Screen</h3>
+        <p>
+          The 6502 never had a screen of its own. Computers built around it set aside
+          part of the memory for the picture, and this one does the same: 256 by 256
+          pixels in the 16 KB from <code>$4000</code> to <code>$7FFF</code>.
+        </p>
+        <p>
+          Each byte holds four pixels, leftmost in the top two bits, and each row is 64
+          bytes. The pixel at X, Y is in the byte at{' '}<code>$4000 + Y * 64 + X / 4</code>.
+        </p>
+        <table>
+          <thead><tr><th>Bits</th><th>Colour</th></tr></thead>
+          <tbody>
+            <tr><td><code>%00</code></td><td>Paper</td></tr>
+            <tr><td><code>%01</code></td><td>Light ink</td></tr>
+            <tr><td><code>%10</code></td><td>Middle ink</td></tr>
+            <tr><td><code>%11</code></td><td>Dark ink</td></tr>
+          </tbody>
+        </table>
+        <p>
+          The Triangle and Draw examples have a <code>PLOT</code> routine you can copy.
+          Snake is a whole game that draws in 8 by 8 tiles.
         </p>
       </div>
     </div>
@@ -430,6 +469,17 @@ loop:  LDA #LIMIT
   }
   .pg-problems button:hover {
     background: color-mix(in srgb, var(--pg-err) 16%, var(--bg));
+  }
+
+  /* screen */
+  .pg-screen {
+    width: 100%;
+    max-width: 512px;
+    aspect-ratio: 1;
+    margin-inline: auto;
+    border: 1px solid var(--ink);
+    background: var(--bg);
+    cursor: pointer;
   }
 
   /* console */

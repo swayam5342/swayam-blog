@@ -6,6 +6,8 @@ import {
 } from "../logic/asm6502/assembler.ts";
 import { Emulator } from "../logic/asm6502/emulator.ts";
 import { EXAMPLES } from "../logic/asm6502/examples.ts";
+import { SCREEN, SCREEN_BYTES, SIDE, toPixels } from "../logic/asm6502/screen.ts";
+import { readInks, redrawWith } from "../press/paint.ts";
 
 const $ = <T extends HTMLElement>(id: string): T =>
   document.getElementById(id) as T;
@@ -28,6 +30,7 @@ if (editorEl && sideEl) {
 const problemsEl = $("pg-problems");
 const consoleEl = $("pg-console");
 const kbdEl = $<HTMLInputElement>("pg-kbd");
+const screenEl = $<HTMLCanvasElement>("pg-screen");
 const memEl = $("pg-mem");
 const pageEl = $<HTMLInputElement>("pg-page");
 const listingEl = $("pg-listing");
@@ -153,6 +156,7 @@ function ensureLoaded(): boolean {
 function refresh(forceMem = false): void {
   if (!emu) return;
   renderRegs();
+  renderScreen();
   renderMem(forceMem);
   renderGutter(dirty ? null : currentPcLine());
 }
@@ -180,6 +184,24 @@ function renderRegs(): void {
     el.classList.toggle("on", (r.status & bits[el.dataset.f!]!) !== 0);
   });
 }
+
+// ----- screen ----------------------------------------------------------
+const pen = screenEl.getContext("2d")!;
+const picture = pen.createImageData(SIDE, SIDE);
+const pixels = new Uint32Array(picture.data.buffer);
+/** Paper (see-through), then the three inks. Filled through bytes, so the byte order is always right. */
+const colours = new Uint32Array(4);
+
+function renderScreen(): void {
+  if (!emu) return;
+  toPixels(emu.ram(SCREEN, SCREEN_BYTES), colours, pixels);
+  pen.putImageData(picture, 0, 0);
+}
+redrawWith(screenEl, () => {
+  readInks().forEach((ink, i) => new Uint8Array(colours.buffer).set([...ink, 255], (i + 1) * 4));
+  renderScreen();
+});
+screenEl.addEventListener("click", () => kbdEl.focus({ preventScroll: true }));
 
 // ----- console ---------------------------------------------------------
 function appendOutput(bytes: Uint8Array): void {

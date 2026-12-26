@@ -93,6 +93,12 @@ export class Emulator {
     return { a: f.a!(), x: f.x!(), y: f.y!(), sp: f.sp!(), pc: f.pc!(), status: f.status!(), cycles: f.cycles!() };
   }
 
+  /** A live view of RAM, not a copy. Ask again each time, because the module's memory can move. */
+  ram(from: number, length: number): Uint8Array {
+    const base = this.fn.mem!() + from;
+    return this.m.HEAPU8.subarray(base, base + length);
+  }
+
   /** Copy of one 256-byte page of RAM (raw bytes; device registers are not consulted). */
   page(n: number): Uint8Array {
     const base = this.fn.mem!() + (n & 0xff) * 256;
