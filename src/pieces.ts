@@ -6,3 +6,10 @@ const newest = (a: { data: { published: Date } }, b: { data: { published: Date }
 
 export const allWriting = async () => (await getCollection('writing', visible)).sort(newest);
 export const allCases = async () => (await getCollection('case-studies', visible)).sort(newest);
+
+/** What both feeds list: every piece, newest first. */
+export const feedItems = async () =>
+  [
+    ...(await allWriting()).map((w) => ({ data: w.data, link: `/writing/${w.id}/` })),
+    ...(await allCases()).map((c) => ({ data: c.data, link: `/case-studies/${c.id}/` })),
+  ].sort(newest);

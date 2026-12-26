@@ -36,6 +36,7 @@ const on = (href: string) => (Astro.url.pathname.startsWith(href) ? 'page' : und
     <link rel="canonical" href={here} />
     <link rel="icon" type="image/png" href="/covers/icon.png" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/feed.xml" />
+    <link rel="alternate" type="application/feed+json" title={SITE.name} href="/feed.json" />
     <meta property="og:title" content={title ?? SITE.name} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={here} />
@@ -59,6 +60,7 @@ const on = (href: string) => (Astro.url.pathname.startsWith(href) ? 'page' : und
         <nav aria-label="Footer">
           {menu.map((m) => <a href={m.href}>{m.name}</a>)}
           <a href="/feed.xml">RSS</a>
+          <a href="/feed.json">JSON</a>
           <a href="https://github.com/swayam5342">GitHub</a>
           <a href="https://linkedin.com/in/swayam5342">LinkedIn</a>
           <a href="https://swayam.li">Website</a>
