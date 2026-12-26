@@ -1,0 +1,21 @@
+/* Shared by the three playgrounds: the text around the tool, set like an article. */
+.playground { display: block; }
+.playground > section:first-child p { max-width: 46em; margin-bottom: 26px; }
+/* Headings on the left, text on the right, so both edges line up with the tool above. */
+.playground > article { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 0 56px; margin-top: 64px; padding: 0; }
+.playground > article > * { grid-column: 2; }
+.playground > article > h2 { grid-column: 1; grid-row: span 2; }
+.playground > article > h2, .playground > article > h2 + :not(h2) { border-top: 1px solid var(--line); padding-top: 26px; margin-top: 20px; }
+@media (max-width: 900px) {
+  .playground > article { display: block; }
+  .playground > article > h2 + :not(h2) { border: 0; padding: 0; margin-top: 0; }
+}
+.playground > article h2, .pg-ref h2 { font-size: 32px; margin-bottom: 14px; }
+.playground > article p, .pg-ref p { font: 18px/1.62 var(--read); margin: 0 0 19px; }
+.playground :is(article, .pg-ref) :not(pre) > code { font-family: var(--code); font-size: 0.86em; background: var(--wash); padding: 1px 5px; }
+.playground :is(article, .pg-ref) pre { font: 15.5px/1.6 var(--code); margin: 4px 0 24px; padding: 18px 20px; background: var(--wash); overflow-x: auto; tab-size: 4; }
+.pg-ref h3 { font-size: 25px; margin: 0 0 10px; }
+.pg-ref table { width: 100%; border-collapse: collapse; margin: 4px 0 24px; font-size: 16px; }
+.pg-ref :is(th, td) { text-align: left; padding: 9px 18px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.playground pre code { font: inherit; }
+.playground .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

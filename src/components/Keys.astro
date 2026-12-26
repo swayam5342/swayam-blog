@@ -1,0 +1,29 @@
+---
+interface Props { heading?: string }
+const { heading = 'One key, two pictures' } = Astro.props;
+---
+<key-bench class="bench wide">
+  <h3>{heading}</h3>
+  <p>Draw on the first and second picture. The rest follows from the key.</p>
+  <div class="controls"><label class="tick"><input type="checkbox" name="same" checked /> Use the same key for both</label><button class="btn" type="button" data-do="key">New key</button><button class="btn" type="button" data-do="reset">Reset pictures</button></div>
+  <div class="grids">
+    <figure><canvas data-draw="0" role="img" aria-label="First picture"></canvas><figcaption>First picture</figcaption></figure>
+    <figure><canvas data-show="0" role="img" aria-label="First picture hidden"></canvas><figcaption>First, hidden</figcaption></figure>
+    <figure><canvas data-draw="1" role="img" aria-label="Second picture"></canvas><figcaption>Second picture</figcaption></figure>
+    <figure><canvas data-show="1" role="img" aria-label="Second picture hidden"></canvas><figcaption>Second, hidden</figcaption></figure>
+    <figure class="leak"><canvas data-show="2" role="img" aria-label="The two hidden pictures combined"></canvas><figcaption>The two hidden ones, combined</figcaption></figure>
+  </div>
+  <p class="verdict" role="status"></p>
+</key-bench>
+<script>import '../elements/keys';</script>
+<style>
+  .controls > .tick { display: flex; align-items: center; gap: 10px; min-height: 46px; flex: 0 1 auto; margin-right: auto; }
+  .tick input { width: 22px; height: 22px; accent-color: var(--i2); }
+  .grids { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-areas: 'a b e e' 'c d e e'; gap: 16px 20px; }
+  figure { margin: 0; }
+  .leak { grid-area: e; }
+  canvas { width: 100%; aspect-ratio: 1; border: 1px solid var(--ink); }
+  canvas[data-draw] { cursor: crosshair; touch-action: none; }
+  figcaption { font-size: 16px; margin-top: 5px; }
+  @media (max-width: 760px) { .grids { grid-template-columns: 1fr 1fr; grid-template-areas: 'a b' 'c d' 'e e'; } }
+</style>

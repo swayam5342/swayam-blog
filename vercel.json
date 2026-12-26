@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/blog{/}?", "destination": "/writing/", "permanent": true },
+    { "source": "/blog/tags/:path*{/}?", "destination": "/writing/", "permanent": true },
+    { "source": "/blog/:slug{/}?", "destination": "/writing/:slug/", "permanent": true },
+    { "source": "/projects{/}?", "destination": "/tools/", "permanent": true },
+    { "source": "/projects/:slug(6502|thompson|grain){/}?", "destination": "/tools/:slug/", "permanent": true }
+  ]
+}

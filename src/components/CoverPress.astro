@@ -1,0 +1,13 @@
+---
+import { LAYERS } from '../site';
+---
+<cover-press class="bench wide">
+  <h3>Press a cover</h3>
+  <p>The layer picks the pattern and the title sets every detail. This is how all covers here are made.</p>
+  <canvas role="img" aria-label="Generated cover"></canvas>
+  <label>Title<input type="text" name="title" value="Why the cache lies to you" maxlength="80" /></label>
+  <label>Layer<select name="layer">{LAYERS.map((l) => <option value={l.id} selected={l.id === 'languages'}>{l.name}</option>)}</select></label>
+  <label>Dot size<input type="range" name="size" min="2" max="12" value="4" /></label>
+</cover-press>
+<script>import '../elements/cover';</script>
+<style>canvas { width: 100%; height: 250px; }</style>

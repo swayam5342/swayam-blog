@@ -1,0 +1,28 @@
+---
+interface Props { heading?: string }
+const { heading = 'Rows or columns' } = Astro.props;
+---
+<walk-bench class="bench wide">
+  <h3>{heading}</h3>
+  <div class="two">
+    <canvas role="img" aria-label="A grid of 256 numbers. Amber were already in the cache, plum had to be fetched."></canvas>
+    <div class="side">
+      <label>Read the grid<select name="way"><option value="rows">Row by row</option><option value="columns" selected>Column by column</option></select></label>
+      <label>The cache holds <output name="linesOut">8 lines</output><input type="range" name="lines" min="2" max="32" step="2" value="8" /></label>
+      <label>Numbers read <output name="doneOut">256</output><input type="range" name="done" min="0" max="256" value="256" /></label>
+      <button class="btn main" type="button">Play</button>
+      <p><span class="key hit"></span> Already in the cache<br /><span class="key miss"></span> Fetched from main memory</p>
+    </div>
+  </div>
+  <div class="figures" role="status"></div>
+</walk-bench>
+<script>import '../elements/walk';</script>
+<style>
+  .two { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 24px 40px; }
+  canvas { width: 100%; aspect-ratio: 1; border: 1px solid var(--ink); }
+  .side { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+  .btn { align-self: flex-start; }
+  .key { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; background: var(--i1); }
+  .miss { background: var(--i3); }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+</style>

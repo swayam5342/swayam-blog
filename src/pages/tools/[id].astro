@@ -1,0 +1,22 @@
+---
+import { getEntry } from 'astro:content';
+import Tool from '../../components/Tool.astro';
+import Page from '../../layouts/Page.astro';
+import { TOOLS } from '../../tools';
+export const getStaticPaths = () => TOOLS.map((tool) => ({ params: { id: tool.id }, props: { tool } }));
+interface Props { tool: (typeof TOOLS)[number] }
+const { tool } = Astro.props;
+const article = tool.article ? await getEntry('writing', tool.article) : undefined;
+if (tool.article && !article) throw new Error(`src/tools.ts: "${tool.id}" points at a missing article, "${tool.article}".`);
+---
+<Page title={tool.title} description={tool.does}>
+  <div class="wrap page">
+    <div class="head"><h1>{tool.title}</h1><p>{tool.does}{article && <> It comes from <a href={`/writing/${article.id}/`}>{article.data.title}</a>.</>}</p></div>
+    <Tool id={tool.id} />
+  </div>
+</Page>
+<style>
+  .page :global(.bench > h3) { display: none; }
+  .head { display: block; }
+  .head p { max-width: 46em; margin-top: 18px; }
+</style>

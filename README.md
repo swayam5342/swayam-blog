@@ -1,82 +1,68 @@
-# swayam.li
+# Strata
 
-A minimal personal blog and project log, built with [Astro](https://astro.build).
+A personal site for articles, case studies and tools that run in the page. Built with Astro 7, MDX and TypeScript. The output is plain static files.
 
-## Stack
+## Run it
 
-- **Astro** (static output, content collections for blog posts)
-- **MDX** support for posts that need embedded components
-- Plain CSS with custom properties — no Tailwind, no component library
-- Fonts: Schibsted Grotesk (display), Inter (body), IBM Plex Mono (meta/code)
+Needs Node 22.23.4 or newer.
 
-## Structure
-
-```
-src/
-  content/
-    blog/            ← posts as .md / .mdx, one file per post
-    config.ts         ← content collection schema (title, description, date, tags)
-  components/
-    Header.astro
-    Footer.astro
-    PostRow.astro      ← single row in any post list
-  layouts/
-    BaseLayout.astro   ← <head>, fonts, header/footer shell
-  pages/
-    index.astro         ← homepage (hero, featured, recent)
-    blog/
-      index.astro        ← all posts, grouped by year
-      [...slug].astro    ← individual post page
-      tags/
-        index.astro       ← all tags
-        [tag].astro        ← posts for one tag
-    projects/
-      index.astro          ← project/lab listing
-  styles/
-    global.css            ← design tokens + base styles
-public/
-  favicon.svg
-```
-
-## Writing a post
-
-Add a new file to `src/content/blog/`, e.g. `src/content/blog/my-new-post.md`:
-
-```md
----
-title: "Post Title"
-description: "One sentence used in listings and social previews."
-date: 2026-06-21
-tags: ["backend", "go"]
----
-
-Post content in Markdown (or MDX if the file ends in `.mdx`).
-```
-
-The filename becomes the URL slug: `/blog/my-new-post`.
-
-## Local development
-
-```bash
+```sh
 npm install
-npm run dev       # http://localhost:4321
-npm run build      # outputs to ./dist
-npm run preview     # serve the production build locally
+npm run dev      # http://localhost:4321
+npm test         # checks the logic behind the tools
+npm run build    # type-checks, then writes the site to dist/
 ```
 
-## Before you make it yours
+## Before it goes live
 
-- Swap the placeholder `https://github.com` / `https://linkedin.com` links in
-  `src/components/Header.astro`, `src/components/Footer.astro`, and
-  `src/pages/index.astro` for your real profiles.
-- Update `site` in `astro.config.mjs` to your real domain.
-- Replace the sample posts in `src/content/blog/` and the project list in
-  `src/pages/projects/index.astro` with your own.
+- `site` in `astro.config.mjs` is `https://blog.swayam.li`. Change it if the site moves.
+- Edit the name, description and layer texts in `src/site.ts`.
+- A tool in `src/tools.ts` can name its `article`. If you delete that article, remove it there too; the build stops and says so if you forget.
+- `vercel.json` sends the old `/blog/` addresses to `/writing/` and `/projects/` to `/tools/`. On another host, set up the same redirects there.
 
-## Deploying to Vercel
+## Write an article
 
-1. Push this repo to GitHub.
-2. In Vercel, "Add New Project" → import the repo.
-3. Framework preset: **Astro** (auto-detected). No extra config needed —
-   it's a static build (`npm run build`, output directory `dist`).
-4. Add your custom domain under Project → Settings → Domains once it's live.
+Add a file to `src/content/writing/`. Its name becomes the address.
+
+```mdx
+---
+title: What a lease really promises
+opening: One or two sentences. They appear on cards and in shared links.
+published: 2027-01-15
+layer: networks
+---
+```
+
+`layer` is one of `interfaces`, `networks`, `security`, `languages`, `operating-systems`, `machines`, `mathematics`. It decides where the article is filed and which pattern its cover gets. Add `hidden: true` to keep a draft out of the build.
+
+These work in any `.mdx` article without an import:
+
+| Write | Get |
+|---|---|
+| `<Aside>…</Aside>` | A note beside the text, or below it on phones |
+| `<Maths tex="a^2" />`, `<Maths block tex="a^2" />` | Maths, rendered when the site is built |
+| `<Turns />` `<Walk />` `<Keys />` | A working tool, full width |
+| `<Live of="walkTrips">256</Live>` | A number that follows the tool in the same article |
+
+## Write a case study
+
+Add a file to `src/content/case-studies/`. List every layer it touches, surface first. `choices` and `log` are optional and become the two sections at the end. `src/content.config.ts` lists every field. The menu, home page and sitemap show case studies once there is one.
+
+## Add a tool
+
+1. Put the logic in `src/logic/`, with no page code in it, and test it in `tests/`.
+2. Write a custom element in `src/elements/` and its markup in `src/components/`.
+3. List it in `src/tools.ts` and `src/components/Tool.astro`.
+4. To use it inside articles, add it to `parts` in `src/pages/writing/[id].astro`.
+
+A tool written in another language can be compiled to WebAssembly and loaded from its element the same way.
+
+The 6502, Thompson and Grain playgrounds came from the old blog. Their compiled engines are in `public/emu6502/` and `public/thompson/`, built from the `6502` and `thompson` repos.
+
+## Pictures
+
+`src/press/` holds the picture engine. `covers.ts` has one pattern per layer, `tone.ts` turns tones into dots, `png.ts` writes files at build time and `paint.ts` draws on a canvas. The three inks are set twice, in `src/styles/site.css` and `src/press/tone.ts`; keep them the same.
+
+## Themes
+
+Amber light and dark are built in, and Automatic follows the device. To add a theme, list it in `src/themes.ts` and give it colours in `src/styles/themes.css`. Covers are recoloured in the browser. `npm test` checks that its text is readable.

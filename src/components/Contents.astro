@@ -1,0 +1,17 @@
+---
+interface Props { headings: { depth: number; slug: string; text: string }[] }
+const list = Astro.props.headings.filter((h) => h.depth === 2);
+---
+{list.length > 1 && (
+  <page-contents>
+    <nav aria-label="On this page"><b>On this page</b>{list.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}</nav>
+  </page-contents>
+)}
+<script>import '../elements/contents';</script>
+<style>
+  nav { border: 1px solid var(--line); padding: 16px 18px; background: var(--bg); }
+  b { display: block; margin-bottom: 4px; }
+  a { display: block; padding: 8px 10px; margin-inline: -10px; line-height: 1.25; text-decoration: none; color: var(--soft); }
+  a:hover { color: var(--ink); }
+  a[aria-current] { background: var(--wash); color: var(--ink); font-weight: 600; }
+</style>

@@ -1,0 +1,12 @@
+import type { LayerId } from './site';
+
+/** Tools that run in the page. The matching component is chosen in src/components/Tool.astro. */
+export const TOOLS: { id: string; title: string; layer: LayerId; does: string; article?: string }[] = [
+  { id: 'turns', title: 'Is taking turns fair?', layer: 'operating-systems', does: 'Give four jobs one processor, then compare going in order with taking turns.' },
+  { id: 'walk', title: 'Rows or columns', layer: 'machines', does: 'Read the same grid in two directions and count the trips to memory.' },
+  { id: 'keys', title: 'One key, two pictures', layer: 'mathematics', does: 'Hide two pictures with a random key, then find out what happens if you use it twice.' },
+  { id: 'cover', title: 'Press a cover', layer: 'interfaces', does: 'Type a title and get the cover this site would make for it.' },
+  { id: '6502', title: '6502 in your browser', layer: 'machines', does: 'Type 6502 assembly and run it in your browser on a from-scratch C++ emulator compiled to WebAssembly.' },
+  { id: 'thompson', title: "Thompson's NFA, one character at a time", layer: 'languages', does: "A regex engine written in Go with Thompson's construction, compiled to WebAssembly, animating its state machine as it reads your input." },
+  { id: 'grain', title: 'Grain, a falling-sand sandbox', layer: 'interfaces', does: 'A falling-sand sandbox on a chunked cellular automaton: paint sand, water, fire and acid, and only the chunks that move cost anything.' },
+];

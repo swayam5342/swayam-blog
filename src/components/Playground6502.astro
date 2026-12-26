@@ -1,0 +1,600 @@
+---
+import { EXAMPLES } from '../logic/asm6502/examples.ts';
+import '../styles/playground.css';
+---
+<div class="playground pg">
+  <section class="pg-intro">
+    <p class="pg-lede">
+      Write 6502 assembly, hit <kbd>Run</kbd>, and watch it execute. The CPU
+      is a from-scratch C++ emulator compiled to WebAssembly; the assembler is
+      TypeScript running right here on the page. Nothing leaves your browser.
+    </p>
+  </section>
+
+  <div class="pg-toolbar" role="toolbar" aria-label="Playground controls">
+    <label class="pg-field">
+      <span class="visually-hidden">Example program</span>
+      <select id="pg-example" class="pg-select">
+        {EXAMPLES.map((ex) => <option value={ex.id}>{ex.name}</option>)}
+      </select>
+    </label>
+    <button id="pg-run" class="pg-btn pg-primary" disabled>Run</button>
+    <button id="pg-step" class="pg-btn" disabled>Step</button>
+    <button
+      id="pg-reset"
+      class="pg-btn"
+      disabled
+      title="Reassemble the source and restart">Reset</button
+    >
+    <label class="pg-field">
+      <span class="pg-label">Speed</span>
+      <select id="pg-speed" class="pg-select">
+        <option value="10">10 Hz (watch every cycle)</option>
+        <option value="1000">1 kHz (slow)</option>
+        <option value="1000000" selected>1 MHz</option>
+        <option value="0">Max</option>
+      </select>
+    </label>
+    <button
+      id="pg-share"
+      class="pg-btn"
+      title="Copy a link containing this program">Copy link</button
+    >
+    <span id="pg-status" class="pg-status" role="status" aria-live="polite"
+      >Loading emulator…</span
+    >
+  </div>
+
+  <div class="pg-grid">
+    <section class="pg-pane pg-editor-pane" aria-label="Assembly source">
+      <div class="pg-editor">
+        <div id="pg-gutter" class="pg-gutter" aria-hidden="true"></div>
+        <textarea
+          id="pg-src"
+          class="pg-src"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          wrap="off"
+          aria-label="6502 assembly source"></textarea>
+      </div>
+      <ul
+        id="pg-problems"
+        class="pg-problems"
+        aria-label="Assembler problems"
+      >
+      </ul>
+    </section>
+
+    <div class="pg-side">
+      <section class="pg-pane" aria-label="Console">
+        <h2 class="pg-h">
+          Console <span class="pg-hint">$FF00 out · $FF01/$FF02 in</span>
+        </h2>
+        <pre id="pg-console" class="pg-console" aria-live="off"></pre>
+        <input
+          id="pg-kbd"
+          class="pg-kbd"
+          type="text"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Type here to send keys to the program (Enter sends 13)"
+          aria-label="Keyboard input for the running program"
+        />
+      </section>
+
+      <section class="pg-pane" aria-label="Registers">
+        <h2 class="pg-h">Registers</h2>
+        <dl class="pg-regs">
+          <div><dt>A</dt><dd id="r-a">00</dd></div>
+          <div><dt>X</dt><dd id="r-x">00</dd></div>
+          <div><dt>Y</dt><dd id="r-y">00</dd></div>
+          <div><dt>SP</dt><dd id="r-sp">FD</dd></div>
+          <div><dt>PC</dt><dd id="r-pc">0000</dd></div>
+          <div><dt>Cycles</dt><dd id="r-cyc">0</dd></div>
+        </dl>
+        <div class="pg-flags" id="pg-flags" aria-label="Status flags">
+          {
+            ["N", "V", "-", "B", "D", "I", "Z", "C"].map((f) => (
+              <span data-f={f}>{f}</span>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="pg-pane" aria-label="Memory">
+        <h2 class="pg-h">Memory</h2>
+        <div class="pg-memctl">
+          <button
+            id="pg-prev"
+            class="pg-btn pg-small"
+            aria-label="Previous page">◀</button
+          >
+          <label class="pg-pageinput">
+            <span class="pg-label">Page $</span>
+            <input
+              id="pg-page"
+              class="pg-select"
+              maxlength="2"
+              value="00"
+              aria-label="Memory page (hex)"
+            />
+          </label>
+          <button id="pg-next" class="pg-btn pg-small" aria-label="Next page"
+            >▶</button
+          >
+          <button class="pg-btn pg-small" data-page="00">Zero page</button>
+          <button class="pg-btn pg-small" data-page="01">Stack</button>
+          <button class="pg-btn pg-small" data-page="code">Program</button>
+          <button class="pg-btn pg-small" data-page="FF">I/O</button>
+        </div>
+        <pre id="pg-mem" class="pg-mem" aria-label="Memory hex dump"></pre>
+      </section>
+    </div>
+  </div>
+
+  <details class="pg-pane pg-listing">
+    <summary>Assembly listing &amp; symbols</summary>
+    <pre id="pg-listing" class="pg-pre"></pre>
+  </details>
+
+  <section class="pg-ref prose">
+    <h2>Quick reference</h2>
+    <div class="pg-refgrid">
+      <div>
+        <h3>Syntax</h3>
+        <pre><code>; comment
+ORG $0600        ; where code goes (default $0200)
+LIMIT = 10       ; constant
+loop:  LDA #LIMIT
+       STA $10,X
+       BNE loop
+.byte 1, "hi", 0
+.word $1234
+.fill 4, $FF</code></pre>
+        <p>
+          Numbers: <code>$FF</code>{' '}<code>%1010</code>{' '}<code>42</code>{' '}<code>'A'</code>. Operators:{' '}<code>+ - * / &amp; | ^ &lt;&lt; &gt;&gt;</code>, plus <code
+            >&lt;label</code
+          > / <code>&gt;label</code>{' '}for the low / high byte. Execution stops when an instruction jumps to
+          itself (<code>JMP *</code>).
+        </p>
+      </div>
+      <div>
+        <h3>Devices</h3>
+        <table>
+          <thead><tr><th>Address</th><th>What</th></tr></thead>
+          <tbody>
+            <tr
+              ><td><code>$FF00</code></td><td
+                >Write a byte: shows in the console</td
+              ></tr
+            >
+            <tr
+              ><td><code>$FF01</code></td><td
+                >Read: bit 0 set if a key is waiting</td
+              ></tr
+            >
+            <tr
+              ><td><code>$FF02</code></td><td>Read: next key (0 if none)</td
+              ></tr
+            >
+            <tr
+              ><td><code>$FF10–11</code></td><td
+                >Timer reload value (lo, hi)</td
+              ></tr
+            >
+            <tr
+              ><td><code>$FF12</code></td><td
+                >Timer control: bit 0 enable, bit 1 periodic</td
+              ></tr
+            >
+            <tr
+              ><td><code>$FF13</code></td><td
+                >Timer status; any write acknowledges the IRQ</td
+              ></tr
+            >
+          </tbody>
+        </table>
+        <p>
+          The IRQ vector lives at <code>$FFFE</code>: put <code
+            >.word handler</code
+          > there under an{' '}<code>ORG $FFFE</code>. The Timer example does exactly this.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+<script>import '../elements/6502';</script>
+<style is:global>
+  .pg {
+    --pg-err: light-dark(#b3240a, #ff8a6e);
+    --pg-lh: 1.45rem;
+  }
+
+  .pg kbd {
+    font-family: var(--code);
+    font-size: 0.8em;
+    border: 1px solid var(--ink);
+    padding: 0.05em 0.4em;
+    background: var(--wash);
+  }
+
+  /* toolbar */
+  .pg-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 0;
+  }
+  .pg-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .pg-label,
+  .pg-hint {
+    font-family: var(--code);
+    font-size: 0.72rem;
+    color: var(--soft);
+  }
+  .pg-hint {
+    font-weight: 400;
+    margin-left: 0.5rem;
+  }
+  .pg-btn,
+  .pg-select {
+    font-family: var(--code);
+    font-size: 0.8rem;
+    color: var(--ink);
+    background: var(--wash);
+    border: 1px solid var(--ink);
+    padding: 0.4rem 0.75rem;
+    line-height: 1.2;
+  }
+  .pg-btn {
+    cursor: pointer;
+  }
+  .pg-btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .pg-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .pg-primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+  }
+  .pg-primary:hover:not(:disabled) {
+    color: var(--bg);
+    filter: brightness(1.1);
+  }
+  .pg-small {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.72rem;
+  }
+  .pg-status {
+    font-family: var(--code);
+    font-size: 0.78rem;
+    color: var(--soft);
+    flex-basis: 100%;
+  }
+  .pg-status[data-kind="ok"] {
+    color: var(--ink);
+  }
+  .pg-status[data-kind="err"] {
+    color: var(--pg-err);
+  }
+
+  /* layout */
+  .pg-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  .pg-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .pg-pane {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    padding: 0.85rem 1rem;
+    min-width: 0;
+  }
+  .pg-editor-pane {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .pg-h {
+    font-family: var(--code);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--soft);
+    margin: 0 0 0.6rem;
+  }
+
+  /* editor */
+  .pg-editor {
+    display: flex;
+    height: var(--pg-editor-h, min(34rem, 70vh));
+    background: var(--wash);
+  }
+  .pg-gutter,
+  .pg-src {
+    font-family: var(--code);
+    font-size: 0.82rem;
+    line-height: var(--pg-lh);
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+  .pg-gutter {
+    flex: none;
+    min-width: 3rem;
+    overflow: hidden;
+    text-align: right;
+    color: var(--soft);
+    background: var(--wash);
+    border-right: 1px solid var(--line);
+    user-select: none;
+  }
+  .pg-gutter div {
+    padding: 0 0.6rem 0 0.5rem;
+    height: var(--pg-lh);
+  }
+  .pg-gutter .err {
+    color: var(--bg);
+    background: var(--pg-err);
+  }
+  .pg-gutter .pc {
+    color: var(--bg);
+    background: var(--ink);
+    font-weight: 700;
+  }
+  .pg-src {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    border: 0;
+    outline: none;
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+    background: transparent;
+    color: var(--ink);
+    white-space: pre;
+    overflow: auto;
+    tab-size: 8;
+    scrollbar-width: thin;
+  }
+  .pg-src::-webkit-scrollbar {
+    width: 0;
+    height: 8px;
+  }
+  .pg-src::-webkit-scrollbar:horizontal {
+    height: 8px;
+  }
+  .pg-src::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .pg-src::-webkit-scrollbar-thumb {
+    background: var(--ink);
+  }
+  .pg-src::-webkit-scrollbar-thumb:hover {
+    background: var(--soft);
+  }
+  .pg-src::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  .pg-src:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+
+  .pg-problems {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .pg-problems:empty {
+    display: none;
+  }
+  .pg-problems li {
+    border-bottom: 1px solid var(--line);
+  }
+  .pg-problems li:last-child {
+    border-bottom: 0;
+  }
+  .pg-problems button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: var(--code);
+    font-size: 0.78rem;
+    color: var(--pg-err);
+    background: color-mix(in srgb, var(--pg-err) 8%, var(--bg));
+    border: 0;
+    padding: 0.45rem 0.9rem;
+    cursor: pointer;
+  }
+  .pg-problems button:hover {
+    background: color-mix(in srgb, var(--pg-err) 16%, var(--bg));
+  }
+
+  /* console */
+  .pg-console {
+    font-family: var(--code);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    margin: 0;
+    height: 9rem;
+    overflow: auto;
+    background: var(--wash);
+    border: 1px solid var(--line);
+    padding: 0.5rem 0.7rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+    cursor: text;
+  }
+  .pg-kbd {
+    width: 100%;
+    margin-top: 0.5rem;
+    font-family: var(--code);
+    font-size: 0.78rem;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--ink);
+    padding: 0.4rem 0.6rem;
+  }
+
+  /* registers */
+  .pg-regs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .pg-regs div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    background: var(--wash);
+    border: 1px solid var(--line);
+  }
+  .pg-regs dt {
+    font-family: var(--code);
+    font-size: 0.72rem;
+    color: var(--soft);
+  }
+  .pg-regs dd {
+    margin: 0;
+    font-family: var(--code);
+    font-size: 0.9rem;
+  }
+  .pg-flags {
+    display: flex;
+    gap: 0.3rem;
+    margin-top: 0.6rem;
+  }
+  .pg-flags span {
+    flex: 1;
+    text-align: center;
+    font-family: var(--code);
+    font-size: 0.75rem;
+    padding: 0.2rem 0;
+    border: 1px solid var(--line);
+    color: var(--soft);
+  }
+  .pg-flags span.on {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  /* memory */
+  .pg-memctl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.6rem;
+  }
+  .pg-pageinput {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .pg-pageinput input {
+    width: 2.6rem;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 0.25rem;
+  }
+  .pg-mem {
+    font-family: var(--code);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: pre;
+    color: var(--ink);
+  }
+  .pg-mem .ad {
+    color: var(--soft);
+  }
+  .pg-mem .as {
+    color: var(--soft);
+  }
+  .pg-mem .chg {
+    color: var(--on-i1);
+    background: var(--i1);
+    font-weight: 700;
+  }
+
+  /* listing & reference */
+  .pg-listing {
+    margin-top: 1rem;
+  }
+  .pg-listing summary {
+    cursor: pointer;
+    font-family: var(--code);
+    font-size: 0.8rem;
+    color: var(--soft);
+  }
+  .pg-pre {
+    font-family: var(--code);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    overflow: auto;
+    max-height: 26rem;
+    margin: 0.75rem 0 0;
+    white-space: pre;
+  }
+  .pg-ref {
+    max-width: none;
+    margin-top: 2.5rem;
+  }
+  .pg-ref h2 {
+    margin-top: 0;
+  }
+  .pg-refgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: 2rem;
+  }
+  .pg-ref h3 {
+    margin-top: 0;
+  }
+
+  @media (max-width: 60rem) {
+    .pg-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pg-editor {
+      height: 26rem;
+    }
+  }
+  @media (max-width: 30rem) {
+    .pg-regs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .pg-refgrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

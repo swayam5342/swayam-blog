@@ -1,0 +1,6 @@
+---
+/** A number in a sentence that follows the tool on the same page. The slot is what readers see before scripts run. */
+interface Props { of: string }
+---
+<span data-live={Astro.props.of}><slot /></span>
+<style>span { font: 600 0.84em var(--code); background: var(--i1); color: var(--on-i1); padding: 1px 7px; }</style>

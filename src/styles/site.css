@@ -1,0 +1,65 @@
+/* Three inks on plain paper: amber at the surface, red in the middle, plum at depth.
+   Every picture is pressed from these. If you change them, change src/press/tone.ts too. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #150a12);
+  --ink: light-dark(#1d0a18, #f8eeea);
+  --soft: light-dark(#67555f, #b9a5ad);
+  --line: light-dark(#d9cfd4, #46303c);
+  --wash: light-dark(#fff3d6, #2a1521);
+  --i1: light-dark(#ffc23c, #ffc552);
+  --i2: light-dark(#f03c1b, #ff5a36);
+  --i3: light-dark(#3a0c2c, #7c1f4c);
+  --on-i1: #1d0a18;
+  --plain: 'Host Grotesk Variable', Arial, sans-serif;
+  --read: 'STIX Two Text', Georgia, serif;
+  --code: 'Red Hat Mono Variable', ui-monospace, monospace;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 24px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--plain); overflow-x: clip; }
+h1, h2, h3 { font-weight: 500; line-height: 1.03; letter-spacing: -0.045em; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+button, input, select { font: inherit; color: inherit; }
+::placeholder { color: var(--soft); opacity: 1; }
+canvas { display: block; image-rendering: pixelated; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--i2); outline-offset: 3px; }
+
+.wrap { max-width: 1320px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 56px); }
+.soft { color: var(--soft); }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 40px; margin-bottom: 30px; }
+.head h1, .head h2 { font-size: clamp(38px, 4.6vw, 64px); }
+.head p { max-width: 36ch; }
+.page { padding-block: 64px 96px; }
+.page > .head h1 { font-size: clamp(44px, 6.4vw, 92px); }
+
+.btn {
+  display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px;
+  border: 1px solid var(--ink); border-radius: 0; background: var(--bg);
+  font-weight: 500; text-decoration: none; cursor: pointer;
+}
+.btn:hover, .btn.main { background: var(--ink); color: var(--bg); }
+
+/* Shared by every tool that runs in the page. */
+.bench { display: flex; flex-direction: column; gap: 18px; background: var(--bg); border: 1px solid var(--ink); padding: 24px 26px 26px; font: 17px/1.5 var(--plain); }
+.bench h3 { font-size: 30px; }
+.bench .controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; }
+.bench label { font-size: 16px; }
+.bench .controls > label { flex: 1 1 150px; }
+.bench output { font-weight: 600; }
+.bench input[type='range'] { display: block; width: 100%; height: 34px; margin: 0; accent-color: var(--i2); }
+.bench select, .bench input[type='text'] { display: block; width: 100%; min-height: 46px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); }
+.bench .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 24px; border-top: 1px solid var(--line); padding-top: 14px; }
+.bench .figures b { display: block; font-size: 40px; font-weight: 500; letter-spacing: -0.05em; line-height: 1.1; }
+@media (max-width: 760px) {
+  .bench { padding: 18px; }
+  .bench .figures b { font-size: 31px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

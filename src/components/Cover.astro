@@ -1,0 +1,15 @@
+---
+/** A cover pressed at build time, in two versions. Dots stay the same size however large the box is. */
+interface Props { of: string; shape?: 'card' | 'banner' }
+const { of, shape = 'card' } = Astro.props;
+const [w, h] = shape === 'card' ? [1200, 600] : [2560, 280];
+const src = (inks: string) => `/covers/${of}-${shape}-${inks}.png`;
+---
+<picture>
+  <source srcset={src('dark')} media="(prefers-color-scheme: dark)" />
+  <img src={src('light')} width={w} height={h} alt="" loading={shape === 'card' ? 'lazy' : 'eager'} decoding="async" />
+</picture>
+<style>
+  picture { display: block; overflow: hidden; }
+  img { display: block; width: 100%; height: 100%; object-fit: none; object-position: 0 0; image-rendering: pixelated; }
+</style>

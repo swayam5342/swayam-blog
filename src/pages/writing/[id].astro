@@ -1,0 +1,31 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Aside from '../../components/Aside.astro';
+import Keys from '../../components/Keys.astro';
+import Live from '../../components/Live.astro';
+import Maths from '../../components/Maths.astro';
+import Neighbours from '../../components/Neighbours.astro';
+import Reading from '../../components/Reading.astro';
+import Turns from '../../components/Turns.astro';
+import Walk from '../../components/Walk.astro';
+import Page from '../../layouts/Page.astro';
+import { allWriting } from '../../pieces';
+import { layerName, showDate } from '../../site';
+
+export async function getStaticPaths() {
+  return (await allWriting()).map((piece) => ({ params: { id: piece.id }, props: { piece } }));
+}
+interface Props { piece: CollectionEntry<'writing'> }
+const { piece } = Astro.props;
+const { title, opening, layer, published, tool } = piece.data;
+const { Content, headings } = await render(piece);
+/** Everything here can be used in any article without importing it. */
+const parts = { Aside, Keys, Live, Maths, Turns, Walk };
+---
+<Page title={title} description={opening} picture={`/covers/${piece.id}-link.png`}>
+  <Reading title={title} opening={opening} headings={headings} cover={piece.id} facts={[showDate(published), ...(tool ? ['One working tool'] : [])]}>
+    <a slot="facts" href={`/layers/${layer}/`}>{layerName(layer)}</a>
+    <Content components={parts} />
+    <Neighbours of={piece} />
+  </Reading>
+</Page>

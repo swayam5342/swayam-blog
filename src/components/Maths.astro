@@ -1,0 +1,9 @@
+---
+/** Turns TeX into MathML at build time, so readers download no maths script or font. */
+import katex from 'katex';
+interface Props { tex: string; block?: boolean }
+const { tex, block = false } = Astro.props;
+const html = katex.renderToString(tex, { output: 'mathml', displayMode: block, throwOnError: true });
+---
+{block ? <div class="maths" set:html={html} /> : <span set:html={html} />}
+<style>.maths { margin: 4px 0 22px; overflow-x: auto; font-size: 1.25em; }</style>

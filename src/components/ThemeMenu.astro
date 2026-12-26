@@ -1,0 +1,13 @@
+---
+/** Picks the colour theme. Automatic follows the device. Hidden without scripts. */
+import { THEMES } from '../themes';
+---
+<select class="theme" aria-label="Colour theme" hidden>
+  <option value="">Automatic</option>
+  {THEMES.map((t) => <option value={t.id}>{t.name}</option>)}
+</select>
+<script>import '../elements/theme';</script>
+<style>
+  .theme { min-height: 46px; margin-right: 14px; padding: 10px 0 10px 14px; border: 0; border-radius: 0; background: var(--bg); cursor: pointer; }
+  .theme:hover { background: var(--wash); }
+</style>

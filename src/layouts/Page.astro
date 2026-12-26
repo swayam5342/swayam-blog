@@ -1,0 +1,94 @@
+---
+import '@fontsource-variable/host-grotesk/wght.css';
+import '@fontsource/stix-two-text/latin-400.css';
+import '@fontsource/stix-two-text/latin-400-italic.css';
+import '@fontsource/stix-two-text/latin-600.css';
+import '@fontsource-variable/red-hat-mono/wght.css';
+import '../styles/site.css';
+import '../styles/themes.css';
+import { allCases } from '../pieces';
+import ThemeMenu from '../components/ThemeMenu.astro';
+import { SITE } from '../site';
+
+interface Props { title?: string; description?: string; picture?: string }
+const { title, description = SITE.description, picture = '/covers/site-link.png' } = Astro.props;
+const full = title ? `${title}, ${SITE.name}` : SITE.name;
+const here = new URL(Astro.url.pathname, Astro.site);
+
+const menu = [
+  { href: '/writing/', name: 'Writing' },
+  { href: '/tools/', name: 'Tools' },
+  ...((await allCases()).length ? [{ href: '/case-studies/', name: 'Case studies' }] : []),
+];
+const on = (href: string) => (Astro.url.pathname.startsWith(href) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Before anything is drawn, so a saved choice never flashes the other theme.
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={here} />
+    <link rel="icon" type="image/png" href="/covers/icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/feed.xml" />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={here} />
+    <meta property="og:image" content={new URL(picture, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <a class="me" href="/"><img src="/covers/icon.png" alt="" width="34" height="34" />{SITE.name}</a>
+        <nav aria-label="Main">
+          {menu.map((m) => <a href={m.href} aria-current={on(m.href)}>{m.name}</a>)}
+          <ThemeMenu />
+        </nav>
+      </div>
+    </header>
+    <main id="content"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <nav aria-label="Footer">
+          {menu.map((m) => <a href={m.href}>{m.name}</a>)}
+          <a href="/feed.xml">RSS</a>
+          <a href="https://github.com/swayam5342">GitHub</a>
+          <a href="https://linkedin.com/in/swayam5342">LinkedIn</a>
+          <a href="https://swayam.li">Website</a>
+          <ThemeMenu />
+        </nav>
+        <span>© {new Date().getFullYear()} {SITE.name}</span>
+        <span class="soft">Every cover here is drawn by code. <a href="/tools/cover/">Press one yourself</a>.</span>
+      </div>
+    </footer>
+  </body>
+</html>
+<style>
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 8px; top: 8px; z-index: 9; background: var(--bg); padding: 10px 14px; }
+  header { border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 30px; min-height: 76px; }
+  .me { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-right: auto; font-weight: 700; font-size: 22px; letter-spacing: -0.03em; text-decoration: none; }
+  .me img { image-rendering: pixelated; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px; margin-right: -14px; }
+  nav a { padding: 10px 14px; text-decoration: none; }
+  nav a:hover { background: var(--wash); }
+  nav a[aria-current] { background: var(--i1); color: var(--on-i1); }
+  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 30px; justify-content: space-between; }
+  footer nav { flex: 1 0 100%; margin: 0 -14px; }
+  footer nav :global(.theme) { margin-left: auto; }
+  @media (max-width: 760px) {
+    header .wrap { padding-block: 8px; }
+    nav { width: calc(100% + 28px); margin: 0 -14px; gap: 0; }
+    header nav :global(.theme) { margin-left: auto; }
+    footer nav :global(.theme) { margin-left: 0; }
+  }
+</style>

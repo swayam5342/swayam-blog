@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { layerName } from '../site';
+import Cover from './Cover.astro';
+interface Props { piece: CollectionEntry<'case-studies'>; alone?: boolean }
+const { piece, alone = false } = Astro.props;
+const { title, opening, touches, madeWith } = piece.data;
+---
+<a class:list={{ alone }} href={`/case-studies/${piece.id}/`}>
+  <Cover of={piece.id} />
+  <div class="body">
+  <h3>{title}</h3>
+  <p>{opening}</p>
+  <dl><div><dt>Touches</dt><dd>{touches.map(layerName).join(', ')}</dd></div><div><dt>Made with</dt><dd>{madeWith.join(', ')}</dd></div></dl>
+  </div>
+</a>
+<style>
+  a { display: flex; flex-direction: column; border: 1px solid var(--line); text-decoration: none; }
+  a:hover { border-color: var(--ink); }
+  a :global(picture) { height: 220px; }
+  .body { display: flex; flex-direction: column; flex: 1; }
+  .alone { grid-column: 1 / -1; }
+  h3 { font-size: 30px; padding: 20px 20px 8px; }
+  p { flex: 1; padding: 0 20px 18px; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 1px solid var(--line); }
+  dl div { padding: 11px 20px; }
+  dl div + div { border-left: 1px solid var(--line); }
+  dt { font-size: 15px; color: var(--soft); }
+  dd { margin: 0; font-weight: 500; }
+  @media (min-width: 761px) {
+    .alone { display: grid; grid-template-columns: 1.6fr 1fr; }
+    .alone :global(picture) { height: 100%; min-height: 380px; }
+    .alone h3 { font-size: clamp(34px, 3.6vw, 52px); padding: 28px 30px 14px; }
+    .alone p { font-size: 19px; padding-inline: 30px; }
+    .alone dl div { padding-inline: 30px; }
+  }
+</style>

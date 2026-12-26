@@ -1,0 +1,27 @@
+---
+import Page from '../../layouts/Page.astro';
+import { layerName } from '../../site';
+import { TOOLS } from '../../tools';
+---
+<Page title="Tools" description="Small working models you can run in the page.">
+  <div class="wrap page">
+    <div class="head"><h1>Tools</h1><p>Small working models. They run in the page and send nothing anywhere.</p></div>
+    <ul>
+      {TOOLS.map((t) => (
+        <li><h2><a href={`/tools/${t.id}/`}>{t.title}</a></h2><p>{t.does}</p><span class="soft">{layerName(t.layer)}</span></li>
+      ))}
+    </ul>
+  </div>
+</Page>
+<style>
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); grid-auto-rows: 1fr; gap: 28px; list-style: none; margin: 0; padding: 0; }
+  li { position: relative; display: flex; flex-direction: column; gap: 12px; min-height: 230px; padding: 26px 28px; background: var(--wash); }
+  li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  li:hover { background: var(--i1); color: var(--on-i1); }
+  li:hover .soft { color: inherit; }
+  h2 { font-size: 34px; }
+  h2 a { text-decoration: none; }
+  h2 a::after { content: ''; position: absolute; inset: 0; }
+  p { max-width: 38ch; }
+  span { margin-top: auto; }
+</style>

@@ -1,0 +1,27 @@
+---
+import PieceCard from '../../components/PieceCard.astro';
+import Page from '../../layouts/Page.astro';
+import { allWriting } from '../../pieces';
+import { LAYERS } from '../../site';
+const writing = await allWriting();
+const groups = LAYERS.map((l) => ({ ...l, pieces: writing.filter((w) => w.data.layer === l.id) })).filter((g) => g.pieces.length);
+---
+<Page title="Writing" description="Every article, ordered by depth: interfaces at the top, mathematics at the bottom.">
+  <div class="wrap page">
+    <div class="head"><h1>Writing</h1><p>Ordered by depth: interfaces at the top, mathematics at the bottom.</p></div>
+    {groups.map((g) => (
+      <section>
+        <div><h2><a href={`/layers/${g.id}/`}>{g.name}</a></h2><p class="soft">{g.about}</p></div>
+        <div class="cards">{g.pieces.map((p) => <PieceCard piece={p} />)}</div>
+      </section>
+    ))}
+  </div>
+</Page>
+<style>
+  section { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 20px 56px; padding: 32px 0 44px; border-top: 1px solid var(--ink); }
+  h2 { font-size: 32px; margin-bottom: 10px; }
+  h2 a { text-decoration: none; }
+  h2 a:hover { text-decoration: underline; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 28px; }
+  @media (max-width: 760px) { section { grid-template-columns: minmax(0, 1fr); } }
+</style>

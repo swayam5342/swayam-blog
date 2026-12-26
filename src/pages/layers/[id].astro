@@ -1,0 +1,25 @@
+---
+import LayerStrip from '../../components/LayerStrip.astro';
+import PieceCard from '../../components/PieceCard.astro';
+import Page from '../../layouts/Page.astro';
+import { allWriting } from '../../pieces';
+import { LAYERS } from '../../site';
+import { TOOLS } from '../../tools';
+export const getStaticPaths = () => LAYERS.map((layer) => ({ params: { id: layer.id }, props: { layer } }));
+interface Props { layer: (typeof LAYERS)[number] }
+const { layer } = Astro.props;
+const writing = await allWriting(), mine = writing.filter((w) => w.data.layer === layer.id), tools = TOOLS.filter((t) => t.layer === layer.id);
+const counts = Object.fromEntries(LAYERS.map((l) => [l.id, writing.filter((w) => w.data.layer === l.id).length]));
+---
+<Page title={layer.name} description={layer.about}>
+  <LayerStrip counts={counts} current={layer.id} />
+  <div class="wrap page">
+    <div class="head"><h1>{layer.name}</h1><p>{layer.about}</p></div>
+    {mine.length ? <div class="cards">{mine.map((p) => <PieceCard piece={p} />)}</div> : <p>Nothing at this depth yet. Try the layer above or below.</p>}
+    {tools.length > 0 && <p class="tools">Tools at this depth: {tools.map((t, i) => <>{i > 0 && ', '}<a href={`/tools/${t.id}/`}>{t.title}</a></>)}</p>}
+  </div>
+</Page>
+<style>
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 28px; }
+  .tools { margin-top: 36px; }
+</style>

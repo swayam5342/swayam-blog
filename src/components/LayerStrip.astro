@@ -1,0 +1,29 @@
+---
+import { LAYERS } from '../site';
+interface Props { counts: Record<string, number>; current?: string }
+const { counts, current } = Astro.props;
+const say = (n = 0) => (n === 0 ? 'Nothing yet' : n === 1 ? '1 article' : `${n} articles`);
+---
+<nav aria-label="Layers">
+  <div class="wrap">
+    {LAYERS.map((l) => (
+      <a href={`/layers/${l.id}/`} data-pick={l.id} aria-current={l.id === current ? 'page' : undefined}>
+        {l.name}<small>{say(counts[l.id])}</small>
+      </a>
+    ))}
+  </div>
+</nav>
+<style>
+  nav { border-block: 1px solid var(--line); }
+  .wrap { display: grid; grid-template-columns: repeat(7, 1fr); }
+  a { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 104px; padding: 18px 14px 20px; border-left: 1px solid var(--line); text-decoration: none; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
+  a:last-child { border-right: 1px solid var(--line); }
+  small { font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
+  a:hover, a[aria-current] { background: var(--ink); color: var(--bg); }
+  a:hover small, a[aria-current] small { color: inherit; }
+  @media (max-width: 900px) {
+    .wrap { grid-template-columns: 1fr 1fr; }
+    a { min-height: 84px; border: 1px solid var(--line); margin: 0 -1px -1px 0; }
+    a:last-child { grid-column: 1 / 3; }
+  }
+</style>

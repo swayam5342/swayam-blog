@@ -1,0 +1,28 @@
+---
+/** Offers the nearest article above and the nearest below, by layer. */
+import type { CollectionEntry } from 'astro:content';
+import { allWriting } from '../pieces';
+import { layerIndex, layerName } from '../site';
+import Cover from './Cover.astro';
+interface Props { of: CollectionEntry<'writing'> }
+const here = layerIndex(Astro.props.of.data.layer);
+const others = (await allWriting()).filter((w) => w.id !== Astro.props.of.id).map((w) => ({ w, gap: layerIndex(w.data.layer) - here }));
+const up = others.filter((o) => o.gap < 0).sort((a, b) => b.gap - a.gap)[0];
+const down = others.filter((o) => o.gap > 0).sort((a, b) => a.gap - b.gap)[0];
+const links = [up && { ...up, way: 'Go up' }, down && { ...down, way: 'Go deeper' }].filter((x) => !!x);
+---
+{links.length > 0 && (
+  <nav class="wide" aria-label="Other depths">
+    {links.map(({ w, way }) => (
+      <a href={`/writing/${w.id}/`}><Cover of={w.id} /><span><small>{way}, to {layerName(w.data.layer).toLowerCase()}</small>{w.data.title}</span></a>
+    ))}
+  </nav>
+)}
+<style>
+  nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px; margin-top: 44px !important; }
+  a { border: 1px solid var(--line); text-decoration: none; }
+  a:hover { border-color: var(--ink); }
+  a :global(picture) { height: 120px; }
+  span { display: block; padding: 16px 18px; font-size: 23px; letter-spacing: -0.03em; line-height: 1.15; }
+  small { display: block; margin-bottom: 5px; font-size: 16px; letter-spacing: 0; color: var(--soft); }
+</style>

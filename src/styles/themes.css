@@ -1,0 +1,15 @@
+/* Extra themes. Amber light and dark are in site.css. i1 to i3 are the inks, lightest first; covers are recoloured from them.
+   The tests check that text in every theme is easy to read. */
+[data-theme='paper'] { color-scheme: light; --bg: #fafaf9; --wash: #f1f1ef; --ink: #18181b; --soft: #63636c; --line: #e0e0dc; --i1: #9cc0ff; --i2: #4a80f0; --i3: #16307a; --on-i1: #111113; }
+[data-theme='ayu-light'] { color-scheme: light; --bg: #fafafa; --wash: #f3f4f5; --ink: #4f5459; --soft: #646c77; --line: #dfe2e6; --i1: #ffd580; --i2: #fa8d3e; --i3: #3b6f9e; --on-i1: #2b2f33; }
+[data-theme='catppuccin-latte'] { color-scheme: light; --bg: #eff1f5; --wash: #e6e9ef; --ink: #4c4f69; --soft: #5f6278; --line: #ccd0da; --i1: #7fd0f0; --i2: #4f8cf7; --i3: #8839ef; --on-i1: #181926; }
+[data-theme='github-light'] { color-scheme: light; --bg: #ffffff; --wash: #f6f8fa; --ink: #1f2328; --soft: #5f6770; --line: #d0d7de; --i1: #7cc0ff; --i2: #3b8eea; --i3: #0a3069; --on-i1: #15181c; }
+[data-theme='carbon'] { color-scheme: dark; --bg: #0a0a0b; --wash: #161619; --ink: #ededef; --soft: #9a9aa3; --line: #2e2e33; --i1: #8ec1ff; --i2: #4d94ff; --i3: #1d3f7a; --on-i1: #0a0a0b; }
+[data-theme='tokyo-night-storm'] { color-scheme: dark; --bg: #24283b; --wash: #1f2335; --ink: #c0caf5; --soft: #9aa5ce; --line: #414868; --i1: #7dcfff; --i2: #7aa2f7; --i3: #5a4a8f; --on-i1: #1a1b26; }
+[data-theme='catppuccin-mocha'] { color-scheme: dark; --bg: #1e1e2e; --wash: #313244; --ink: #cdd6f4; --soft: #a6adc8; --line: #45475a; --i1: #f5c2e7; --i2: #cba6f7; --i3: #6c5a9e; --on-i1: #1e1e2e; }
+[data-theme='gruvbox-dark'] { color-scheme: dark; --bg: #1d2021; --wash: #282828; --ink: #ebdbb2; --soft: #a89984; --line: #504945; --i1: #fabd2f; --i2: #83a598; --i3: #3c6266; --on-i1: #1d2021; }
+[data-theme='nord'] { color-scheme: dark; --bg: #2e3440; --wash: #3b4252; --ink: #eceff4; --soft: #b4c0d4; --line: #4c566a; --i1: #88c0d0; --i2: #81a1c1; --i3: #5e81ac; --on-i1: #20242d; }
+[data-theme='solarized'] { color-scheme: dark; --bg: #002b36; --wash: #073642; --ink: #d4ccb2; --soft: #93a7ab; --line: #35555e; --i1: #d4a017; --i2: #e0662f; --i3: #1f6a8f; --on-i1: #00212a; }
+
+/* Until a cover has its theme's colours, keep its space empty rather than flash amber. */
+[data-theme]:not([data-theme='light'], [data-theme='dark']) :is(picture, .me) img:not([data-inked]) { visibility: hidden; }
