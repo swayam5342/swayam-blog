@@ -1,0 +1,127 @@
+# Dodge: move left/right (arrows or A/D) to dodge the falling block.
+# Each block dodged prints the score and makes the next one faster; a hit
+# flashes the screen red and starts over.
+# Run with:  subleq-window examples/dodge.sqa
+#
+# Also shows a subroutine call. SUBLEQ has no call instruction, so the caller
+# patches the jump at the end of `rect` (rj+2) with its return address.
+
+frame:
+    black -6
+
+    # player: px += 2 * input, clamped to [0, 122]
+    -7 t; t Z; Z px; Z; t Z; Z px; Z
+    Z px pxlo
+    Z Z pxhi
+pxlo: px
+pxhi: t; px Z; Z t; Z
+    c122 t pxok
+    px; c122 Z; Z px; Z
+pxok:
+
+    # block: fall; once off the bottom, respawn at a new x and speed up
+    sp Z; Z by; Z
+    t; by Z; Z t; Z
+    c128 t falling                # by <= 128: still falling
+    by
+    seed Z; Z rx; Z               # rx = (rx + 37 + px) mod 122: cheap pseudo-random x
+    px Z; Z rx; Z
+wrap: t; rx Z; Z t; Z
+    c121 t wrapped
+    c122 rx
+    Z Z wrap
+wrapped:
+    bx; rx Z; Z bx; Z
+    neg1 score; score -2; nl -1   # score++, print it
+    t; sp Z; Z t; Z
+    c7 t spup                     # speed caps at 8 so the block cannot skip the player
+    Z Z falling
+spup: neg1 sp
+falling:
+
+    # hit when the rows overlap (114 < by <= 123) and |bx - px| <= 5
+    t; by Z; Z t; Z
+    c114 t safe
+    t; by Z; Z t; Z
+    c123 t ?+3; Z Z safe
+    t; bx Z; Z t; Z; px t         # t = bx - px
+    c5 t ?+3; Z Z safe
+    t; px Z; Z t; Z; bx t         # t = px - bx
+    c5 t ?+3; Z Z safe
+
+    # hit: flash red for half a second, then start over
+    k; c30 Z; Z k; Z
+flash: red -6; -6 t
+    one k over
+    Z Z flash
+over: score; by; sp; two Z; Z sp; Z
+    Z Z frame
+
+safe:
+    # player: green 6x4 at (px, 120)
+    ax; px Z; Z ax; Z
+    ay; c120 Z; Z ay; Z
+    aw; c6 Z; Z aw; Z
+    ah; c4 Z; Z ah; Z
+    acol; green Z; Z acol; Z
+    rj+2; ret1 Z; Z rj+2; Z       # return to back1
+    Z Z rect
+back1:
+    # block: red 6x6 at (bx, by)
+    ax; bx Z; Z ax; Z
+    ay; by Z; Z ay; Z
+    ah; c6 Z; Z ah; Z
+    acol; red Z; Z acol; Z
+    rj+2; ret2 Z; Z rj+2; Z       # return to back2
+    Z Z rect
+back2:
+    -6 t                          # show frame, wait for the next
+    Z Z frame
+
+# rect: fill aw x ah at (ax, ay) with acol. Uses up ay, ah and n.
+rect: ax -3; ay -4
+    n; aw Z; Z n; Z
+rpx: acol -5
+    one n rnext
+    Z Z rpx
+rnext: neg1 ay
+    one ah rj
+    Z Z rect
+rj: Z Z 0                         # return: the caller patches this 0
+
+Z:     . 0
+t:     . 0
+k:     . 0
+n:     . 0
+one:   . 1
+two:   . 2
+neg1:  . -1
+c4:    . 4
+c5:    . 5
+c6:    . 6
+c7:    . 7
+c30:   . 30
+c114:  . 114
+c120:  . 120
+c121:  . 121
+c122:  . 122
+c123:  . 123
+c128:  . 128
+seed:  . 37
+nl:    . 10
+black: . 0
+green: . 10
+red:   . 12
+px:    . 61
+bx:    . 20
+by:    . 0
+sp:    . 2
+rx:    . 20
+score: . 0
+ax:    . 0
+ay:    . 0
+aw:    . 0
+ah:    . 0
+acol:  . 0
+ret1:  . back1
+ret2:  . back2

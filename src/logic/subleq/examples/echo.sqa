@@ -1,0 +1,11 @@
+# Copy stdin to stdout until EOF (input returns -1 on EOF).
+
+loop:
+    -1 ch               # ch = getchar()
+    Z ch end            # if ch <= 0 -> end (EOF or NUL)
+    ch -1               # putchar(ch)
+    Z Z loop
+end: Z Z -1
+
+Z:  . 0
+ch: . 0

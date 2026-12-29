@@ -1,0 +1,114 @@
+# Paddle: keep the ball in play. Run with:  subleq-window examples/paddle.sqa
+# Left/right (arrows or A/D) move the paddle. Each hit prints the score.
+# Screen ports: -3 x, -4 y, -5 plot, -6 clear (out) / end frame (in), -7 left-right input.
+#
+# Idioms (Z is always 0 between statements):
+#   t; x Z; Z t; Z        t = x
+#   a Z; Z b; Z           b += a
+#   Z t L                 goto L if t <= 0
+#   Z t ?+3; Z Z L        goto L if t > 0
+
+frame:
+    black -6                          # clear screen
+
+    # --- paddle: px += 2 * input, clamped to [0, 112]
+    -7 t                              # t = -1, 0 or 1
+    t Z; Z px; Z
+    t Z; Z px; Z
+    Z px pxlo                         # px <= 0 -> 0
+    Z Z pxhi
+pxlo: px
+pxhi: t; px Z; Z t; Z
+    c112 t pxok                       # px <= 112 -> ok
+    px; c112 Z; Z px; Z               # px = 112
+pxok:
+
+    # --- ball: move, bounce off the left, right and top walls
+    dx Z; Z bx; Z
+    dy Z; Z by; Z
+    Z bx bxlo
+    Z Z bxhi
+bxlo: dx; one Z; Z dx; Z              # dx = 1
+bxhi: t; bx Z; Z t; Z
+    c125 t bxok                       # bx <= 125 -> ok
+    dx; one dx                        # dx = -1
+bxok:
+    Z by bylo
+    Z Z byok
+bylo: dy; one Z; Z dy; Z              # dy = 1
+byok:
+
+    # --- paddle row (ball bottom touches y=120 when by = 117)
+    t; by Z; Z t; Z
+    c116 t draw                       # by <= 116: still above the paddle
+    t; by Z; Z t; Z
+    c117 t padrow                     # by == 117: at the paddle
+    t; by Z; Z t; Z
+    c130 t draw                       # still falling off-screen
+    # missed: reset ball and score
+    bx; c64 Z; Z bx; Z
+    by; c20 Z; Z by; Z
+    dy; one Z; Z dy; Z
+    score
+    Z Z draw
+
+padrow:
+    t; px Z; Z t; Z
+    bx t; two t                       # t = px - bx - 2
+    Z t ?+3; Z Z draw                 # ball entirely left of paddle -> miss
+    t; bx Z; Z t; Z
+    px t; c15 t                       # t = bx - px - 15
+    Z t ?+3; Z Z draw                 # ball entirely right of paddle -> miss
+    dy; one dy                        # hit: dy = -1
+    neg1 score                        # score++
+    score -2; nl -1                   # print score
+
+draw:
+    # paddle: 16x2 white at (px, 120)
+    px -3; c120 -4
+    t; c16 Z; Z t; Z
+p1: white -5
+    one t p1e
+    Z Z p1
+p1e: px -3; c121 -4
+    t; c16 Z; Z t; Z
+p2: white -5
+    one t p2e
+    Z Z p2
+p2e:
+    # ball: 3x3 yellow at (bx, by)
+    bx -3; by -4; yellow -5; yellow -5; yellow -5
+    t; by Z; Z t; Z; neg1 t
+    bx -3; t -4; yellow -5; yellow -5; yellow -5
+    neg1 t
+    bx -3; t -4; yellow -5; yellow -5; yellow -5
+
+    -6 t                              # show frame, wait for the next
+    Z Z frame
+
+Z:      . 0
+t:      . 0
+one:    . 1
+two:    . 2
+neg1:   . -1
+c15:    . 15
+c16:    . 16
+c20:    . 20
+c64:    . 64
+c112:   . 112
+c116:   . 116
+c117:   . 117
+c120:   . 120
+c121:   . 121
+c125:   . 125
+c130:   . 130
+nl:     . 10
+black:  . 0
+white:  . 15
+yellow: . 14
+px:     . 56
+bx:     . 64
+by:     . 20
+dx:     . 1
+dy:     . 1
+score:  . 0

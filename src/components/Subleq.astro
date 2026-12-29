@@ -1,0 +1,80 @@
+---
+import { EXAMPLES } from '../logic/subleq/examples.ts';
+---
+<subleq-demo class="bench wide">
+  <div class="bar">
+    <button id="sq-run" class="btn main" type="button">Run</button>
+    <button id="sq-step" class="btn" type="button">Step</button>
+    <button id="sq-reset" class="btn" type="button">Reset</button>
+    <label>Program<select id="sq-program">{EXAMPLES.map((e) => <option value={e.id}>{e.name}</option>)}</select></label>
+    <label>Speed<select id="sq-speed"><option value="4">4 a second, to watch</option><option value="60">60 a second</option><option value="2000">2,000 a second</option><option value="0" selected>Full speed</option></select></label>
+  </div>
+  <p id="sq-status"></p>
+  <div class="desk">
+    <div class="left">
+      <div class="editor"><div id="sq-gutter" aria-hidden="true"></div><textarea id="sq-src" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="SUBLEQ program"></textarea></div>
+      <button id="sq-problem" type="button" role="alert" hidden></button>
+    </div>
+    <div class="right">
+      <div id="sq-stage" hidden>
+        <h3>Screen</h3>
+        <canvas id="sq-screen" width="128" height="128" tabindex="0" role="application" aria-label="The program's screen, 128 by 128 pixels. Arrow keys or W, A, S and D move, and Space is the button."></canvas>
+        <p class="keys">Click the screen, then use the arrow keys and Space.</p>
+        <div class="pad"><button class="btn" type="button" data-hold="left" aria-label="Left">←</button><button class="btn" type="button" data-hold="up" aria-label="Up">↑</button><button class="btn" type="button" data-hold="down" aria-label="Down">↓</button><button class="btn" type="button" data-hold="right" aria-label="Right">→</button><button class="btn" type="button" data-hold="fire" aria-label="Space">●</button></div>
+      </div>
+      <h3>Next instruction</h3>
+      <pre id="sq-next"></pre>
+      <h3>Output</h3>
+      <pre id="sq-output" tabindex="0" aria-label="Output"></pre>
+      <label>Input, read on port -1<input id="sq-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
+    </div>
+  </div>
+  <div>
+    <h3>Memory</h3>
+    <p class="keys">The whole program, eight words a row. Filled words are the next instruction, outlined ones are what it works on.</p>
+    <div id="sq-memory" tabindex="0" role="group" aria-label="Memory"></div>
+  </div>
+</subleq-demo>
+<script>
+  import { boot } from '../elements/subleq';
+  customElements.define('subleq-demo', class extends HTMLElement {
+    connectedCallback() { boot(this); }
+  });
+</script>
+<style is:global>
+  subleq-demo [hidden] { display: none !important; }
+  subleq-demo .bar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+  subleq-demo .bar > label { flex: 0 1 200px; }
+  subleq-demo h3 { margin: 0 !important; font-size: 23px !important; }
+  subleq-demo p { margin: 0; }
+  subleq-demo .keys { font-size: 16px; color: var(--soft); }
+  subleq-demo pre { margin: 0; padding: 12px 14px; border: 1px solid var(--line); background: var(--wash); color: var(--ink); font: 16px/1.5 var(--code); white-space: pre-wrap; overflow: auto; }
+  #sq-status { min-height: 1.5em; font-variant-numeric: tabular-nums; }
+  subleq-demo .desk { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); border: 1px solid var(--ink); }
+  subleq-demo .left { display: flex; flex-direction: column; border-right: 1px solid var(--ink); }
+  subleq-demo .editor { display: flex; flex: 1 0 460px; height: 460px; }
+  #sq-gutter { flex: none; width: 52px; padding: 12px 0; overflow: hidden; background: var(--wash); color: var(--soft); font: 16px/24px var(--code); text-align: right; }
+  #sq-gutter div { padding-right: 12px; }
+  #sq-gutter .pc, #sq-memory .pc { background: var(--i1); color: var(--on-i1); font-weight: 600; }
+  #sq-gutter .err { background: var(--i2); color: var(--on-i1); font-weight: 600; }
+  #sq-src { flex: 1; min-width: 0; margin: 0; padding: 12px 14px; border: 0; border-radius: 0; background: none; font: 16px/24px var(--code); color: var(--ink); resize: none; white-space: pre; overflow: auto; outline-offset: -3px; }
+  #sq-problem { min-height: 44px; padding: 8px 14px; border: 0; border-top: 1px solid var(--ink); background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+  subleq-demo .right { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  #sq-stage { display: flex; flex-direction: column; gap: 10px; }
+  #sq-screen { width: 100%; max-width: 384px; aspect-ratio: 1; align-self: center; border: 1px solid var(--ink); background: #000; image-rendering: pixelated; }
+  subleq-demo .pad { display: none; gap: 8px; }
+  subleq-demo .pad button { flex: 1; min-width: 0; padding: 0; justify-content: center; touch-action: none; user-select: none; }
+  @media (pointer: coarse) { subleq-demo .pad { display: flex; } #sq-stage .keys { display: none; } }
+  #sq-next { min-height: 98px; }
+  #sq-output { flex: 1; min-height: 98px; max-height: 210px; }
+  #sq-memory { display: grid; grid-template-columns: repeat(8, minmax(46px, 1fr)); max-height: 330px; margin-top: 10px; overflow: auto; border: 1px solid var(--line); font: 15px/26px var(--code); }
+  #sq-memory span { padding: 0 8px; text-align: right; }
+  #sq-memory .used { box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; }
+  @media (max-width: 860px) {
+    subleq-demo .desk { display: block; }
+    subleq-demo .left { border-right: 0; border-bottom: 1px solid var(--ink); }
+    subleq-demo .editor { height: 340px; }
+    #sq-memory { grid-template-columns: repeat(8, minmax(36px, 1fr)); font-size: 14px; }
+    #sq-memory span { padding: 0 4px; }
+  }
+</style>

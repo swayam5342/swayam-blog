@@ -3,6 +3,7 @@ import CoverPress from './CoverPress.astro';
 import Grain from './Grain.astro';
 import Keys from './Keys.astro';
 import Playground6502 from './Playground6502.astro';
+import Subleq from './Subleq.astro';
 import Thompson from './Thompson.astro';
 import Turns from './Turns.astro';
 import Walk from './Walk.astro';
@@ -16,3 +17,4 @@ const { id } = Astro.props;
 {id === '6502' && <Playground6502 />}
 {id === 'thompson' && <Thompson />}
 {id === 'grain' && <Grain />}
+{id === 'subleq' && <Subleq />}

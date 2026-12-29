@@ -1,0 +1,33 @@
+# Print 10 down to 1 using the decimal port (-2), then "liftoff".
+
+loop:
+    n -2                # print n
+    nl -1               # print '\n'
+    one n done          # n = n - 1; if n <= 0 -> done
+    Z Z loop
+done:
+    Z Z out             # fall into the string printer below
+
+# --- inline string printer (same trick as hello.sqa) ---
+out:
+    ld
+    p Z
+    Z ld
+    Z
+    ch
+ld: 0 Z
+    Z ch
+    Z
+    Z ch -1             # halt on terminating 0
+    ch -1
+    neg1 p
+    Z Z out
+
+Z:    . 0
+one:  . 1
+neg1: . -1
+n:    . 10
+nl:   . '\n'
+p:    . msg
+ch:   . 0
+msg:  . "liftoff\n" 0

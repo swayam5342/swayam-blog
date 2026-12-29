@@ -1,0 +1,25 @@
+# Print a zero-terminated string using self-modifying code.
+# SUBLEQ has no indirect addressing, so we patch the a-field of `ld`
+# with the current pointer before every load.
+
+loop:
+    ld                  # mem[ld] = 0
+    p Z                 # Z = -p
+    Z ld                # mem[ld] = p      (patch the load's source)
+    Z                   # Z = 0
+    ch                  # ch = 0
+ld: 0 Z                 # Z = -*p          (a-field is patched above)
+    Z ch                # ch = *p
+    Z                   # Z = 0
+    Z ch end            # if ch <= 0 -> end   (ch - 0 = ch)
+    ch -1               # putchar(ch)
+    neg1 p              # p = p + 1
+    Z Z loop            # jump loop
+
+end: Z Z -1             # halt
+
+Z:    . 0
+neg1: . -1
+p:    . msg
+ch:   . 0
+msg:  . "Hello, world!\n" 0

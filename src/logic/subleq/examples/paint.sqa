@@ -1,0 +1,55 @@
+# Paint: arrows/WASD move the brush, Space changes colour.
+# The square in the top-left corner shows the current colour; black is the eraser.
+# Run with:  subleq-window examples/paint.sqa
+
+frame:
+    -7 t; t Z; Z cx; Z            # cx += left/right (-1, 0, 1)
+    -8 t; t Z; Z cy; Z            # cy += up/down
+
+    # keep the 2x2 brush on screen: cx, cy in [0, 126]
+    Z cx cxlo
+    Z Z cxhi
+cxlo: cx
+cxhi: t; cx Z; Z t; Z
+    c126 t cxok
+    cx; c126 Z; Z cx; Z
+cxok:
+    Z cy cylo
+    Z Z cyhi
+cylo: cy
+cyhi: t; cy Z; Z t; Z
+    c126 t cyok
+    cy; c126 Z; Z cy; Z
+cyok:
+
+    # next colour when Space goes down, not on every frame it is held
+    -9 f
+    t; f Z; Z t; Z
+    prev t held                   # f - prev <= 0: no new press
+    one col                       # col -= 1 (the screen uses col & 15, so it wraps)
+held: prev; f Z; Z prev; Z
+
+    # brush (the screen is never cleared, so it leaves a trail)
+    cx -3; cy -4; col -5; col -5
+    t; cy Z; Z t; Z; neg1 t
+    cx -3; t -4; col -5; col -5
+
+    # colour swatch, 3x3 in the corner
+    Z -3; Z -4;   col -5; col -5; col -5
+    Z -3; one -4; col -5; col -5; col -5
+    Z -3; two -4; col -5; col -5; col -5
+
+    -6 t                          # show frame, wait for the next
+    Z Z frame
+
+Z:    . 0
+t:    . 0
+f:    . 0
+prev: . 0
+one:  . 1
+two:  . 2
+neg1: . -1
+c126: . 126
+cx:   . 64
+cy:   . 64
+col:  . 15

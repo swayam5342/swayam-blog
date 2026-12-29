@@ -1,0 +1,170 @@
+---
+title: "SUBLEQ: Building a Computer From One Instruction"
+opening: "How a machine that can only subtract and jump manages to print text, call functions and run games at 60 frames a second, with a working one to try."
+published: 2026-12-29
+layer: machines
+tool: subleq
+---
+
+A modern desktop processor has more than a thousand instructions. The 6502 inside the Apple II made do with 56. The machine in this article has one.
+
+It's called SUBLEQ, for "subtract and branch if less than or equal to zero". It has no add, no copy, no compare, no call and no registers to put anything in. Even so, it can compute whatever any other computer can, as long as it's given enough memory and time.
+
+I built one in Go: the processor, an assembler, a debugger, and a desktop window with a screen and a keyboard, so that it can run small games. This is how it works, starting from the only thing it knows how to do.
+
+## The whole instruction set
+
+An instruction is three numbers in a row, `a b c`. The first two are addresses of things to subtract, and the third is where to go next:
+
+```text
+memory[b] = memory[b] - memory[a]
+if memory[b] <= 0, go to c
+otherwise, go to the next instruction
+```
+
+There is no opcode, because there is nothing to choose between. Memory is a long row of numbers, and the processor keeps one number of its own: the address of the instruction it's on. When that address goes below zero, the machine stops.
+
+## Try it
+
+Choose *4 a second* and press Run, or use Step to go one instruction at a time. The box beside the program says what is about to happen, and the memory below shows where. The games are in the same menu.
+
+<Subleq />
+
+## Getting the other instructions back
+
+The trick is a word that always holds zero. By convention it's called `Z`, and four patterns come out of it.
+
+**Clear.** Anything minus itself is zero, so `x x` empties `x`. This comes up so often that the assembler lets you write just `x`.
+
+**Jump.** `Z Z L` subtracts zero from zero. The answer is zero, which is never above zero, so it always goes to `L`.
+
+**Add.** Subtracting a negative adds. So put minus `a` in `Z`, subtract that from `b`, and clean up:
+
+```text
+a Z        # Z = 0 - a
+Z b        # b = b - (-a) = b + a
+Z          # Z = 0 again
+```
+
+**Copy.** Clear the target, then add to it:
+
+```text
+b; a Z; Z b; Z        # b = a
+```
+
+A copy is one instruction on most processors. Here it's four, or twelve words of memory.
+
+Comparing works by subtracting and seeing where you end up. To ask whether `x` is 112 or less, copy it to a spare word `t` first, because the subtraction destroys what it works on. Then `c112 t L`, where `c112` is a word holding 112, goes to `L` exactly when `x` is no more than 112. The paddle game uses this to stop the paddle at the edge of the screen.
+
+## Programs that rewrite themselves
+
+Printing "Hello, world!" needs a loop that reads one letter, prints it and moves on to the next. That's a problem, because an instruction holds fixed addresses. Nothing in SUBLEQ says "read the address that this word points to".
+
+The way out is that instructions are only numbers in memory, and a program can change numbers in memory. So it writes the address it wants into the middle of an instruction it is about to run:
+
+```text
+loop:
+    ld               # clear the first number of the instruction at ld
+    p Z              # Z = -p
+    Z ld             # and put p there instead
+    Z
+    ch
+ld: 0 Z              # was "0 Z", is now "p Z", so Z = -(the letter at p)
+    Z ch             # ch = the letter
+    Z
+    Z ch end         # a zero marks the end of the text
+    ch -1            # print it
+    neg1 p           # p = p + 1
+    Z Z loop
+```
+
+The line labelled `ld` says `0 Z` in the source, but by the time the machine gets there the zero has been replaced. `p` starts at 43, the address of the "H", and goes up by one each time round. Step through it above and watch the word at address 15 change.
+
+Each letter costs 12 instructions, and the whole program takes 178 to print 14 characters. On a machine with pointers this is a bad habit. Here it's the only way to walk through a list.
+
+## Functions, without a call instruction
+
+A function has to be able to return to wherever it was called from. Most processors save the return address for you. On this one, the caller writes it into the function.
+
+The dodge game has a routine called `rect` that fills a rectangle. It ends in a jump to nowhere in particular:
+
+```text
+rj: Z Z 0            # return: the caller patches this 0
+```
+
+Before each call, the game copies the address it wants to come back to over that zero, which lives at `rj+2`, and then jumps to `rect`:
+
+```text
+rj+2; ret1 Z; Z rj+2; Z       # return to back1
+Z Z rect
+back1:
+```
+
+It works for the same reason as the letter loop. It also has a clear limit: there's only one place to keep the return address, so a function written this way can't call itself.
+
+## Talking to the outside
+
+Every address in memory is zero or above, which leaves the negative numbers free. The machine uses them for devices. If `a` is negative the instruction reads from that port into `b`, and if `b` is negative it sends the word at `a` there. No jump happens either way.
+
+Port `-1` is the console, the same as in Oleg Mazonka's SUBLEQ tools, so programs written for that convention run here too. The rest are mine:
+
+| Port | What it does |
+|---|---|
+| `-2` | Prints a number |
+| `-3`, `-4` | Set the drawing position |
+| `-5` | Draws one pixel, then moves right |
+| `-6` | Written: fills the screen. Read: ends the picture and waits for the next |
+| `-7`, `-8`, `-9` | The arrow keys and Space |
+
+Drawing a dot takes one instruction, because `-5` moves along by itself. That's a favour from the hardware, and it matters when each addition costs three.
+
+## How far it goes
+
+The screen is 128 by 128 pixels in 16 colours, redrawn 60 times a second. This is how hard the example programs work:
+
+| Program | Size in words | Instructions a picture |
+|---|---:|---:|
+| Paint | 230 | 62 |
+| Paddle | 434 | about 170 |
+| Dodge | 507 | about 270 |
+| Rainbow | 180 | about 93,000 |
+
+The games are cheap because they only draw what they need. Rainbow sets all 16,384 pixels every time, which comes to about 5.6 million instructions a second.
+
+It would be far slower written the obvious way. The colour of each pixel is `(x + y + frame) / 8`, and there is no division. Dividing by subtracting 8 over and over, for every pixel, would take a loop inside the loop. Instead the program keeps a colour and a countdown. Each step along the row takes one from the countdown, and at zero it sets the countdown back to 8 and moves to the next colour. The division never happens.
+
+## Keeping the processor small
+
+In Go, the processor is one file of 166 lines, and more than a third of those are comments, blank lines or type definitions. It has no memory and no devices. It only knows that something will answer these two questions:
+
+```go
+type Bus interface {
+	Load(addr Word) (Word, error)
+	Store(addr Word, v Word) error
+}
+```
+
+A second interface adds `In` and `Out` for the ports. Everything else belongs to the virtual machine around it: the memory, the console, the step limit and the trace. The desktop window is that same machine with seven more ports attached, and the processor didn't need to change for it.
+
+When something goes wrong, such as reading an address that doesn't exist, the processor stops with its position still on the instruction that failed. In a language where programs rewrite themselves, that's worth a lot. The instruction that broke may not be the one you wrote, and you can see what it had turned into.
+
+## The assembler
+
+Raw SUBLEQ is a list of numbers. The assembler lets you use names instead, and it reads the program twice. The first pass counts words and notes the address of every label. The second fills those addresses in. It takes two passes because a program can mention a label before defining it, and nearly every program does, since the data sits at the end.
+
+One more piece of notation earns its place: `?`, the address of the next instruction. It's what a missing third number stands for, and `?+3` skips one instruction. That's how you jump when something is *above* zero, which the machine can't do directly:
+
+```text
+Z t ?+3        # t is zero or less: skip the next instruction
+Z Z L          # t is above zero: go to L
+```
+
+## The one on this page
+
+The Go version runs on the desktop. This page has a copy of the assembler and processor in TypeScript, because both are small enough that sending a whole Go program to your browser made no sense. To be sure the copy is right, a test runs all seven examples on it and compares them with the Go version: the assembled words, the number of instructions, the text, and every pixel on the screen. They match. The only intended difference is that a word is 32 bits here and 64 in Go.
+
+## What it's good for
+
+Nobody needs a computer like this. Its programs are long and slow, and hard to read a week later.
+
+What it does show is how little a computer is. Adding, copying, pointers, functions and conditions can feel like the basic parts of a machine. They're conveniences, and all of them can be made from one subtraction and one decision.

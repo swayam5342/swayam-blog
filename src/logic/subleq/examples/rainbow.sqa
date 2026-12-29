@@ -1,0 +1,53 @@
+# Rainbow: diagonal colour bands scrolling across the whole screen (no input).
+# colour(x, y) = (x + y + frame) / 8. SUBLEQ cannot divide, so each position
+# is kept as a colour plus a countdown to the next band ("advance" = count
+# down, and every 8th time reset the countdown and move to the next colour).
+# Redraws all 16384 pixels every frame: about 90,000 instructions.
+# Run with:  subleq-window examples/rainbow.sqa
+
+frame:
+    one fb fnext                  # advance the frame phase
+    Z Z fok
+fnext: fb; eight Z; Z fb; Z; neg1 fc
+fok:
+    rc; fc Z; Z rc; Z             # row 0 starts at the frame phase
+    rb; fb Z; Z rb; Z
+    y
+
+row:
+    Z -3; y -4                    # cursor to (0, y)
+    c; rc Z; Z c; Z
+    b; rb Z; Z b; Z
+    n; w Z; Z n; Z                # 128 pixels
+px: c -5
+    one b pnext                   # advance along x
+    Z Z pok
+pnext: b; eight Z; Z b; Z; neg1 c
+pok: one n rowend
+    Z Z px
+
+rowend:
+    one rb rnext                  # advance the row start along y
+    Z Z rok
+rnext: rb; eight Z; Z rb; Z; neg1 rc
+rok: neg1 y
+    t; y Z; Z t; Z
+    c127 t row                    # y <= 127: next row
+    -6 t                          # show frame, wait for the next
+    Z Z frame
+
+Z:     . 0
+t:     . 0
+one:   . 1
+neg1:  . -1
+eight: . 8
+w:     . 128
+c127:  . 127
+fc:    . 0      # frame phase: colour and countdown
+fb:    . 8
+rc:    . 0      # row start
+rb:    . 0
+c:     . 0      # current pixel
+b:     . 0
+n:     . 0
+y:     . 0

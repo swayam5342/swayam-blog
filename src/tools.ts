@@ -9,4 +9,5 @@ export const TOOLS: { id: string; title: string; layer: LayerId; does: string; a
   { id: '6502', title: '6502 in your browser', layer: 'machines', does: 'Type 6502 assembly and run it in your browser on a from-scratch C++ emulator compiled to WebAssembly.' },
   { id: 'thompson', title: "Thompson's NFA, one character at a time", layer: 'languages', does: "A regex engine written in Go with Thompson's construction, compiled to WebAssembly, animating its state machine as it reads your input." },
   { id: 'grain', title: 'Grain, a falling-sand sandbox', layer: 'interfaces', does: 'A falling-sand sandbox on a chunked cellular automaton: paint sand, water, fire and acid, and only the chunks that move cost anything.' },
+  { id: 'subleq', title: 'A computer with one instruction', layer: 'machines', does: 'Write programs for a machine that can only subtract and jump, and watch them print, draw and run games.', article: 'subleq-computer' },
 ];
