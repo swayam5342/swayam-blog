@@ -138,13 +138,15 @@ export function boot(root: HTMLElement): void {
   run.addEventListener('click', () => { if (running) { stop(); draw(); } else start(); });
   step.addEventListener('click', () => { if (finished() && !load()) return; machine!.run(1); draw(); });
   $('reset').addEventListener('click', load);
-  program.addEventListener('change', () => {
-    const chosen = EXAMPLES.find((e) => e.id === program.value)!;
+  function choose(id: string | null): void {
+    const chosen = EXAMPLES.find((e) => e.id === id) ?? EXAMPLES[0];
+    program.value = chosen.id;
     source.value = chosen.source;
     source.scrollTop = 0;
     input.value = chosen.input ?? '';
     load();
-  });
+  }
+  program.addEventListener('change', () => choose(program.value));
   input.addEventListener('change', load);
   let waiting = 0;
   source.addEventListener('input', () => { stop(); machine = null; drawGutter(); clearTimeout(waiting); waiting = window.setTimeout(() => { if (!machine) load(); }, 300); });
@@ -164,7 +166,8 @@ export function boot(root: HTMLElement): void {
   });
 
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(root);
-  source.value = EXAMPLES[0].source;
-  program.value = EXAMPLES[0].id;
-  load();
+  // A link can pick the program: ?program=paddle
+  const asked = new URLSearchParams(location.search).get('program');
+  choose(asked);
+  if (asked) root.scrollIntoView();
 }
