@@ -10,7 +10,7 @@ A modern desktop processor has more than a thousand instructions. The 6502 insid
 
 It's called SUBLEQ, for "subtract and branch if less than or equal to zero". It has no add, no copy, no compare, no call and no registers to put anything in. Even so, it can compute whatever any other computer can, as long as it's given enough memory and time.
 
-I built one in Go: the processor, an assembler, a debugger, and a desktop window with a screen and a keyboard, so that it can run small games. This is how it works, starting from the only thing it knows how to do.
+I built [one in Go](https://github.com/swayam5342/subleq): the processor, an assembler, a debugger, and a desktop window with a screen and a keyboard, so that it can run small games. This is how it works, starting from the only thing it knows how to do.
 
 ## The whole instruction set
 
@@ -135,7 +135,7 @@ It would be far slower written the obvious way. The colour of each pixel is `(x 
 
 ## Keeping the processor small
 
-In Go, the processor is one file of 166 lines, and more than a third of those are comments, blank lines or type definitions. It has no memory and no devices. It only knows that something will answer these two questions:
+In Go, the processor is [one file](https://github.com/swayam5342/subleq/blob/main/core/cpu.go) of 166 lines, and more than a third of those are comments, blank lines or type definitions. It has no memory and no devices. It only knows that something will answer these two questions:
 
 ```go
 type Bus interface {
