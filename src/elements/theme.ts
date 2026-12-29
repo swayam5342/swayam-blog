@@ -2,7 +2,7 @@ import { readInks } from '../press/paint';
 import { INKS } from '../press/tone';
 
 const root = document.documentElement;
-const menus = document.querySelectorAll<HTMLSelectElement>('select.theme');
+const menus = document.querySelectorAll<HTMLDetailsElement>('details.theme'), picks = document.querySelectorAll<HTMLElement>('.theme [data-pick]');
 const covers = document.querySelectorAll<HTMLImageElement>('picture img, .me img');
 
 /** Redraws a cover, pressed in amber light at build time, with the inks of the current theme. */
@@ -32,7 +32,8 @@ function swap(img: HTMLImageElement, src: string) {
 
 function show() {
   const theme = root.dataset.theme ?? '', extra = theme !== '' && theme !== 'light' && theme !== 'dark', inks = readInks();
-  for (const m of menus) { m.value = theme; m.hidden = false; }
+  for (const m of menus) m.hidden = false;
+  for (const p of picks) p.setAttribute('aria-pressed', String(p.dataset.pick === theme));
   for (const img of covers) {
     img.dataset.src ??= img.getAttribute('src')!;
     const night = img.parentElement!.querySelector<HTMLSourceElement>('source');
@@ -49,6 +50,10 @@ function choose(theme: string) {
   show();
 }
 
-for (const m of menus) m.addEventListener('change', () => choose(m.value));
-if (root.dataset.theme && ![...menus[0].options].some((o) => o.value === root.dataset.theme)) choose('');
+for (const p of picks) p.addEventListener('click', () => choose(p.dataset.pick!));
+for (const m of menus) {
+  document.addEventListener('click', (e) => { if (!m.contains(e.target as Node)) m.open = false; });
+  m.addEventListener('keydown', (e) => { if (e.key === 'Escape') { m.open = false; m.querySelector('summary')!.focus(); } });
+}
+if (root.dataset.theme && ![...picks].some((p) => p.dataset.pick === root.dataset.theme)) choose('');
 else show();

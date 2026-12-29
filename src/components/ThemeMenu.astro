@@ -1,13 +1,26 @@
 ---
-/** Picks the colour theme. Automatic follows the device. Hidden without scripts. */
+/** The colour picker, in the header and the footer. Each swatch takes its inks from the theme's own CSS. */
 import { THEMES } from '../themes';
 ---
-<select class="theme" aria-label="Colour theme" hidden>
-  <option value="">Automatic</option>
-  {THEMES.map((t) => <option value={t.id}>{t.name}</option>)}
-</select>
+<details class="theme" hidden>
+  <summary aria-label="Colour theme" title="Colour theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 3a7 7 0 0 1 0 14z" /></svg></summary>
+  <div role="group" aria-label="Colour theme">
+    {[{ id: '', name: 'Automatic' }, ...THEMES].map((t) => <button type="button" data-pick={t.id} aria-pressed="false"><i class="swatch" data-theme={t.id || undefined}></i>{t.name}</button>)}
+  </div>
+</details>
 <script>import '../elements/theme';</script>
 <style>
-  .theme { min-height: 46px; margin-right: 14px; padding: 10px 0 10px 14px; border: 0; border-radius: 0; background: var(--bg); cursor: pointer; }
-  .theme:hover { background: var(--wash); }
+  .theme { position: relative; margin-right: 14px; }
+  summary { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--line); list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { border-color: var(--ink); }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  path { fill: currentColor; stroke: none; }
+  div { position: absolute; right: 0; top: 54px; z-index: 5; width: 220px; max-height: calc(100dvh - 90px); overflow-y: auto; padding: 8px; border: 1px solid var(--ink); background: var(--bg); }
+  :global(footer) div { top: auto; bottom: 54px; }
+  button { display: flex; align-items: center; gap: 12px; width: 100%; height: 38px; padding: 0 10px; border: 0; background: none; font-size: 16px; cursor: pointer; }
+  button:hover { background: var(--wash); }
+  button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+  button:focus-visible { outline-offset: -3px; }
+  .swatch { flex: none; width: 42px; height: 18px; border: 1px solid var(--line); background: linear-gradient(90deg, var(--i1) 33.3%, var(--i2) 33.3% 66.6%, var(--i3) 66.6%); }
 </style>

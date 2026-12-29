@@ -1,6 +1,6 @@
 /* Three inks on plain paper: amber at the surface, red in the middle, plum at depth.
    Every picture is pressed from these. If you change them, change src/press/tone.ts too. */
-:root {
+:root, .swatch {
   color-scheme: light dark;
   --bg: light-dark(#fff, #150a12);
   --ink: light-dark(#1d0a18, #f8eeea);
@@ -15,8 +15,8 @@
   --read: 'STIX Two Text', Georgia, serif;
   --code: 'Red Hat Mono Variable', ui-monospace, monospace;
 }
-:root[data-theme='light'] { color-scheme: light; }
-:root[data-theme='dark'] { color-scheme: dark; }
+[data-theme='light'] { color-scheme: light; }
+[data-theme='dark'] { color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 24px; }
