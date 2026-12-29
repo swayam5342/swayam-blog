@@ -124,7 +124,7 @@ The obvious mode, encrypting each block separately, is called ECB, and it leaks.
 
 In GCM, the counter must never repeat under the same key. If it does, the two outputs can be combined to cancel the encryption and leave the two texts laid over each other. You can [see that happen with pictures](/tools/keys/).
 
-Attacks on real systems mostly go around AES: a repeated counter, a leaked key, a missing tag check, or a server that reveals too much in its error messages. The best published attack on the full cipher is only about four times faster than trying every key. With 128 bits, that changes nothing.
+Attacks on real systems mostly go around AES: a repeated counter, a leaked key, a missing tag check, or a server that reveals too much in its error messages. The best published attack on the full cipher is only a few times faster than trying every key. With 128 bits, that changes nothing.
 
 ## About the code on this page
 
