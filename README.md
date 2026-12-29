@@ -63,6 +63,10 @@ The 6502, Thompson and Grain playgrounds came from the old blog. Their compiled 
 
 `src/press/` holds the picture engine. `covers.ts` has one pattern per layer, `tone.ts` turns tones into dots, `png.ts` writes files at build time and `paint.ts` draws on a canvas. The three inks are set twice, in `src/styles/site.css` and `src/press/tone.ts`; keep them the same.
 
+## Comments
+
+Articles have comments from [giscus](https://giscus.app), which is free and keeps them in this repo's GitHub Discussions, one thread per article. It needs the [giscus app](https://github.com/apps/giscus) installed on this repo. The ids are in `src/elements/comments.ts`. Renaming an article's file starts a new thread.
+
 ## Themes
 
 Amber light and dark are built in, and Automatic follows the device. To add a theme, list it in `src/themes.ts` and give it colours in `src/styles/themes.css`. Covers are recoloured in the browser. `npm test` checks that its text is readable.

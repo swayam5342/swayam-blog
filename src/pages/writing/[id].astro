@@ -1,6 +1,7 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import Aside from '../../components/Aside.astro';
+import Comments from '../../components/Comments.astro';
 import Keys from '../../components/Keys.astro';
 import Live from '../../components/Live.astro';
 import Maths from '../../components/Maths.astro';
@@ -27,6 +28,7 @@ const parts = { Aside, Keys, Live, Maths, Subleq, Turns, Walk };
   <Reading title={title} opening={opening} headings={headings} cover={piece.id} facts={[showDate(published), ...(tool ? ['One working tool'] : [])]}>
     <a slot="facts" href={`/layers/${layer}/`}>{layerName(layer)}</a>
     <Content components={parts} />
+    <Comments />
     <Neighbours of={piece} />
   </Reading>
 </Page>
