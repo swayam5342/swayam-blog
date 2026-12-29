@@ -7,6 +7,7 @@ import Live from '../../components/Live.astro';
 import Maths from '../../components/Maths.astro';
 import Neighbours from '../../components/Neighbours.astro';
 import Reading from '../../components/Reading.astro';
+import Rounds from '../../components/Rounds.astro';
 import Subleq from '../../components/Subleq.astro';
 import Turns from '../../components/Turns.astro';
 import Walk from '../../components/Walk.astro';
@@ -22,7 +23,7 @@ const { piece } = Astro.props;
 const { title, opening, layer, published, tool } = piece.data;
 const { Content, headings } = await render(piece);
 /** Everything here can be used in any article without importing it. */
-const parts = { Aside, Keys, Live, Maths, Subleq, Turns, Walk };
+const parts = { Aside, Keys, Live, Maths, Rounds, Subleq, Turns, Walk };
 ---
 <Page title={title} description={opening} picture={`/covers/${piece.id}-link.png`}>
   <Reading title={title} opening={opening} headings={headings} cover={piece.id} facts={[showDate(published), ...(tool ? ['One working tool'] : [])]}>

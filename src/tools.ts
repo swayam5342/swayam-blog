@@ -10,4 +10,5 @@ export const TOOLS: { id: string; title: string; layer: LayerId; does: string; a
   { id: 'thompson', title: "Thompson's NFA, one character at a time", layer: 'languages', does: "A regex engine written in Go with Thompson's construction, compiled to WebAssembly, animating its state machine as it reads your input." },
   { id: 'grain', title: 'Grain, a falling-sand sandbox', layer: 'interfaces', does: 'A falling-sand sandbox on a chunked cellular automaton: paint sand, water, fire and acid, and only the chunks that move cost anything.' },
   { id: 'subleq', title: 'A computer with one instruction', layer: 'machines', does: 'Write programs for a machine that can only subtract and jump, and watch them print, draw and run games.', article: 'subleq-computer' },
+  { id: 'rounds', title: 'Inside a cipher, round by round', layer: 'security', does: 'Step through the rounds of AES and of DES, a Feistel cipher, and watch one flipped bit spread through the block.', article: 'aes-and-feistel' },
 ];

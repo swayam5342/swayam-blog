@@ -1,0 +1,133 @@
+---
+title: "AES and Feistel: What Happens Inside a Cipher Round"
+opening: "Two ways to turn a readable block into noise and get it back again, one round at a time, with both ciphers running in the page."
+published: 2026-12-29
+layer: security
+tool: rounds
+---
+
+Open a page over HTTPS, and there's a good chance a block cipher is protecting it. A block cipher takes a small, fixed-size piece of data and stirs it together with a secret key until it can't be told apart from random noise. Whoever holds the same key can stir it back.
+
+The stirring isn't one clever step. It's a short list of simple steps, done over and over. Each pass is called a round, and a single round is weak enough to break by hand. The strength comes from repeating it.
+
+There are two common ways to build a round. One is the Feistel structure, which DES made famous. The other is the substitution–permutation network, which is what AES uses. This article goes through both, with the real ciphers to step through.
+
+## What a round has to do
+
+In the 1940s Claude Shannon gave names to the two things a good cipher needs:
+
+- **Confusion** hides how the key relates to the output. In practice this means a lookup table, called an S-box, chosen so that no simple equation describes it.
+- **Diffusion** spreads each bit of the text over the whole block, so that patterns in the text don't survive. This is done by moving and mixing bits.
+
+A round does a little of each and adds some of the key. There's one more demand, and it's the awkward one: the receiver has to be able to undo everything. The two structures differ most in how they manage that.
+
+## The Feistel structure
+
+Horst Feistel worked on ciphers at IBM around 1970, and his idea gets the undoing for free. Cut the block into a left half and a right half. Then, in each round:
+
+<Maths block tex="L_{i+1} = R_i \qquad R_{i+1} = L_i \oplus F(R_i, K_i)" />
+
+The right half moves to the left side untouched. On the way, a copy of it goes through a function *F* together with the round key, and the result is added to the left half. The ⊕ is XOR: compare two bits, and write 1 if they differ.
+
+<Aside>XOR undoes itself. Adding the same thing twice brings you back to where you started: a ⊕ b ⊕ b = a.</Aside>
+
+To go backwards, look at what you're holding after the round. The old right half is right there, unchanged, on the left. So you can work out *F* of it again, and adding that a second time cancels it:
+
+<Maths block tex="R_i = L_{i+1} \qquad L_i = R_{i+1} \oplus F(L_{i+1}, K_i)" />
+
+Nothing here ever runs *F* backwards. It can throw information away, and in DES it does. The round can still be undone, whatever *F* is.
+
+So decrypting is the same procedure with the round keys in reverse order. In the 1970s, when a cipher meant a chip, that nearly halved the hardware.
+
+### What is inside F
+
+*F* is the part of the round that does the scrambling. The structure around it only cuts, adds and swaps. Every Feistel cipher brings its own *F*. DES, with 64-bit blocks and 16 rounds, uses one with four steps:
+
+1. **Stretch.** The 32 bits of the right half are cut into eight groups of four. Each group also borrows the nearest bit from the group on either side, which makes eight groups of six, or 48 bits. Because of the borrowing, one bit can end up in two groups.
+2. **Add the key.** The 48 bits are added to the 48-bit round key with XOR. This is the only place the key comes in.
+3. **Look up in the S-boxes.** Each group of six goes to its own table and comes back as four bits. The outer two bits choose one of 4 rows, and the inner four choose one of 16 columns. This is the confusion step, and the only one that isn't linear.
+4. **Shuffle.** The 32 bits are put in a fixed new order, so that the four bits from one box go to different boxes in the next round. This is the diffusion step.
+
+The S-boxes take six bits and give four, so four different inputs share every answer. That is why *F* can't be run backwards, and why it matters that a Feistel round never has to.
+
+### DES, one step at a time
+
+Press Step to go through them. The tool runs the block twice, the second time with one bit flipped, and marks every digit that differs. The bars show how many of the 64 bits differ after each round. Below them, the block that comes out of one round slides across to become the block that goes into the next. Under the diagram, every bit is drawn on its way through *F*. Pick an S-box to follow its bits and see the answer in its table.
+
+<Rounds cipher="des" heading="DES, a Feistel cipher" />
+
+Two things are worth looking for:
+
+1. **Round 1 barely spreads the change.** The flipped bit starts in the left half, which *F* never reads, so only one bit differs after the round. The counts then go 1, 5, 16, 30, and settle around 32, which is half the block. Half is the goal, because two unrelated blocks differ in about half their bits.
+2. **Decrypt changes only the keys.** Tick the box, and the encrypted block goes back in through the same 16 rounds. Key 16 comes first, and the original text comes out.
+
+### Why nobody should use DES now
+
+The structure held up. The key didn't. DES keys have 56 bits, and in 1998 the Electronic Frontier Foundation built a machine that tried keys until it found the right one, in 56 hours. Running DES three times with different keys kept it alive for longer, but the 64-bit block became a problem of its own, and NIST stopped allowing Triple DES for encryption after 2023.
+
+Feistel's idea is still in use. Blowfish, Twofish and Camellia are all built on it.
+
+## AES takes the other road
+
+NIST ran an open competition to replace DES. The winner was Rijndael, by the Belgian cryptographers Joan Daemen and Vincent Rijmen, and it became AES in 2001. It uses 128-bit blocks and keys of 128, 192 or 256 bits, with 10, 12 or 14 rounds.
+
+AES isn't a Feistel cipher. Each round changes the whole block instead of half of it, so it needs fewer rounds. The price is that every step has to be possible to undo, because nothing is carried across untouched.
+
+The block is 16 bytes in a four by four grid, and a round does four things to it:
+
+| Step | What it does | What it's for |
+|---|---|---|
+| SubBytes | Swaps each byte using a fixed table | Confusion |
+| ShiftRows | Slides the rows left by 0, 1, 2 and 3 places | Diffusion between columns |
+| MixColumns | Multiplies each column by a matrix | Diffusion within a column |
+| AddRoundKey | Adds the round key with XOR | Brings in the secret |
+
+The key is also added once before round 1, and the last round leaves out MixColumns.
+
+### AES, one step at a time
+
+The starting block and key are the worked example from [FIPS 197](https://csrc.nist.gov/pubs/fips/197/final), the AES standard, so you can check each grid against the one printed there. Press any byte in the After grid to see how it was made.
+
+<Rounds heading="AES-128, one step at a time" />
+
+Follow the marked bytes this time. One byte differs at the start. In round 1, ShiftRows leaves it alone and MixColumns spreads it down its column, so four bytes differ. In round 2, ShiftRows sends those four to four different columns and MixColumns fills each one. All 16 bytes differ after two rounds. DES needed about five to get as far.
+
+ShiftRows or MixColumns alone could never do this. Without ShiftRows, AES would be four small ciphers side by side, one for each column.
+
+### The arithmetic in MixColumns
+
+The sums the tool shows for MixColumns, such as `2·d4 ⊕ 3·bf ⊕ 5d ⊕ 30 = 04`, aren't ordinary multiplication. AES treats a byte as a polynomial whose eight coefficients are its bits. Adding is XOR. Multiplying by 2 shifts the bits left by one, and if a 1 falls off the end, `1b` is added to bring the answer back to eight bits. Multiplying by 3 is multiplying by 2 and adding the original.
+
+This keeps every answer inside one byte, and it means every multiplication can be undone. The S-box is built from the same arithmetic. Each entry is the multiplicative inverse of its position, followed by a fixed mixing of the bits.
+
+### Where the round keys come from
+
+AES-128 needs 11 round keys and gets one 16-byte key. The key schedule makes the rest: each new column is the previous column XORed with the one four places back. At every fourth column, the previous one is first rotated, put through the S-box, and has a constant added. The constant makes each round different. Without it, some keys would give rounds that repeat.
+
+## Side by side
+
+| | DES (Feistel) | AES-128 |
+|---|---|---|
+| Block | 64 bits | 128 bits |
+| Key | 56 bits | 128 bits |
+| Rounds | 16 | 10 |
+| Changed in one round | Half the block | All of it |
+| To decrypt | Same rounds, keys reversed | Each step undone, in reverse order |
+| Must the inner function be reversible? | No | Yes |
+| Still safe? | No | Yes |
+
+## Where this sits in a network
+
+A block cipher only knows how to scramble one block. To protect a stream of traffic it needs a *mode*, which says how the blocks are joined.
+
+The obvious mode, encrypting each block separately, is called ECB, and it leaks. Equal blocks of text give equal blocks of output, so patterns show through. The mode you're most likely to be using right now is GCM. It encrypts a counter with AES, adds the result to the text with XOR, and attaches a tag that shows if anything was altered on the way. Every TLS 1.3 implementation has to support AES-128 in GCM mode unless it's built for a special purpose that says otherwise. WPA2 Wi-Fi, IPsec and SSH commonly use AES too.
+
+In GCM, the counter must never repeat under the same key. If it does, the two outputs can be combined to cancel the encryption and leave the two texts laid over each other. You can [see that happen with pictures](/tools/keys/).
+
+Attacks on real systems mostly go around AES: a repeated counter, a leaked key, a missing tag check, or a server that reveals too much in its error messages. The best published attack on the full cipher is only about four times faster than trying every key. With 128 bits, that changes nothing.
+
+## About the code on this page
+
+Both ciphers here are written in TypeScript to be read and stepped through. A test checks them against Node's crypto library on 200 random blocks each, and checks AES round 1 against the grids in the standard.
+
+Please don't use them to protect anything. They're slow, and they use lookup tables in ordinary memory, where the time a lookup takes can give away parts of the key. Real implementations avoid that, usually with the AES instructions built into the processor. In your own code, use a well-known library and pick AES-GCM.

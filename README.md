@@ -42,6 +42,7 @@ These work in any `.mdx` article without an import:
 | `<Aside>…</Aside>` | A note beside the text, or below it on phones |
 | `<Maths tex="a^2" />`, `<Maths block tex="a^2" />` | Maths, rendered when the site is built |
 | `<Turns />` `<Walk />` `<Keys />` | A working tool, full width |
+| `<Rounds />`, `<Rounds cipher="des" />` | The cipher tool, opened on AES or on DES |
 | `<Live of="walkTrips">256</Live>` | A number that follows the tool in the same article |
 
 ## Write a case study
