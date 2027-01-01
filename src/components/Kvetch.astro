@@ -10,7 +10,7 @@ import '../styles/playground.css';
     </form>
     <p class="story" aria-label="Story"></p>
     <div class="figures"><p><b data-show="tokens">–</b>tokens written</p><p><b data-show="speed">–</b>tokens a second</p></div>
-    <p class="soft" role="status">Loading the model, about 4 MB…</p>
+    <p class="soft" role="status">Loading the model, about 2 MB…</p>
   </kvetch-bench>
 
   <article>
@@ -53,7 +53,7 @@ for j, p := range a {
 
     <h2>How it is made</h2>
     <p>
-      The engine, kvetch, is written in Go and uses only the standard library. It
+      The engine, <a href="https://github.com/swayam5342/kvetch">kvetch</a>, is written in Go and uses only the standard library. It
       reads the model from a GGUF file, the format llama.cpp uses. Its tests check
       the tokens, the scores and 24 picks in a row against llama.cpp's, on a small
       test model.
