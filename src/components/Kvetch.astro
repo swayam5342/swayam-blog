@@ -1,0 +1,71 @@
+---
+import '../styles/playground.css';
+---
+<div class="playground">
+  <kvetch-bench class="bench">
+    <form class="controls">
+      <label class="start">Start of the story<input type="text" name="prompt" value="Once upon a time" maxlength="300" autocomplete="off" /></label>
+      <label>Temperature <output>0.8</output><input type="range" name="temperature" min="0" max="1.5" step="0.1" value="0.8" /></label>
+      <button class="btn main" disabled>Continue it</button>
+    </form>
+    <p class="story" aria-label="Story"></p>
+    <div class="figures"><p><b data-show="tokens">–</b>tokens written</p><p><b data-show="speed">–</b>tokens a second</p></div>
+    <p class="soft" role="status">Loading the model, about 4 MB…</p>
+  </kvetch-bench>
+
+  <article>
+    <h2>From text to the next token</h2>
+    <p>
+      A tokenizer cuts the text into pieces from a fixed vocabulary of 512, and
+      each piece becomes a number. The model reads the numbers one at a time.
+      After each one it gives every piece in the vocabulary a score for how well
+      it fits next. One is picked, added to the end, and read in turn.
+    </p>
+    <p>
+      Temperature changes the pick. At 0 the highest score always wins, so the
+      same start gives the same story. Higher values give unlikely pieces more
+      of a chance. Above 0, only the 40 likeliest pieces are considered, and of
+      those only the ones that make up the top 95% of the probability.
+    </p>
+
+    <h2>Remembering what it read</h2>
+    <p>
+      To score the next piece, each layer compares the newest position with every
+      earlier one and mixes in what it finds there. This is attention. What it
+      needs from the earlier positions never changes, so it is stored once, in a
+      cache, and only the newest position is computed each time. This is that loop:
+    </p>
+    <pre><code>{`for j := range a {
+	a[j] = nn.Dot(s.q[i*d:(i+1)*d], s.cache.Key(l, j, g)) * scale
+}
+nn.Softmax(a)
+for j, p := range a {
+	addScaled(s.h[i*d:(i+1)*d], s.cache.Value(l, j, g), p)
+}`}</code></pre>
+
+    <h2>The model</h2>
+    <p>
+      The model is stories260K, from <a href="https://huggingface.co/karpathy/tinyllamas">karpathy/tinyllamas</a>,
+      under the MIT licence. It has about 260,000 weights in five layers, and its
+      file is 1.2 MB. It was trained on short children's stories, so it continues
+      those and can't answer questions. At this size it often loses the plot.
+    </p>
+
+    <h2>How it is made</h2>
+    <p>
+      The engine, kvetch, is written in Go and uses only the standard library. It
+      reads the model from a GGUF file, the format llama.cpp uses. Its tests check
+      the tokens, the scores and 24 picks in a row against llama.cpp's, on a small
+      test model.
+    </p>
+    <p>
+      Here it is compiled to WebAssembly and runs on one thread in a Web Worker,
+      so the page stays responsive while it writes.
+    </p>
+  </article>
+</div>
+<script>import '../elements/kvetch';</script>
+<style>
+  .controls > .start { flex: 3 1 300px; }
+  .story { font: 20px/1.6 var(--read); min-height: 9.6em; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>

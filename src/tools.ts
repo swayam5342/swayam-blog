@@ -11,4 +11,5 @@ export const TOOLS: { id: string; title: string; layer: LayerId; does: string; a
   { id: 'grain', title: 'Grain, a falling-sand sandbox', layer: 'interfaces', does: 'A falling-sand sandbox on a chunked cellular automaton: paint sand, water, fire and acid, and only the chunks that move cost anything.' },
   { id: 'subleq', title: 'A computer with one instruction', layer: 'machines', does: 'Write programs for a machine that can only subtract and jump, and watch them print, draw and run games.', article: 'subleq-computer' },
   { id: 'rounds', title: 'Inside a cipher, round by round', layer: 'security', does: 'Step through the rounds of AES and of DES, a Feistel cipher, and watch one flipped bit spread through the block.', article: 'aes-and-feistel' },
+  { id: 'kvetch', title: 'A language model in the page', layer: 'mathematics', does: 'Type the start of a children’s story and a small language model continues it, one token at a time. The engine is written in Go and compiled to WebAssembly.' },
 ];

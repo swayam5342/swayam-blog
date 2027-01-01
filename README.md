@@ -60,6 +60,8 @@ A tool written in another language can be compiled to WebAssembly and loaded fro
 
 The 6502, Thompson and Grain playgrounds came from the old blog. Their compiled engines are in `public/emu6502/` and `public/thompson/`, built from the `6502` and `thompson` repos.
 
+The language model tool loads `public/kvetch/`. Those four files come from `make web` in the `kvetch` repo; copy them again after a change there.
+
 ## Pictures
 
 `src/press/` holds the picture engine. `covers.ts` has one pattern per layer, `tone.ts` turns tones into dots, `png.ts` writes files at build time and `paint.ts` draws on a canvas. The three inks are set twice, in `src/styles/site.css` and `src/press/tone.ts`; keep them the same.

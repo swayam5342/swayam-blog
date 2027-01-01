@@ -84,6 +84,17 @@ test('6502: the screen programs assemble, and the triangle gets every pixel righ
   for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) assert.equal(pixels[y * SIDE + x], x & y ? 0 : y >> 6 || 2, `pixel ${x}, ${y}`);
 });
 
+test('kvetch: the engine and model in public/ work together', async () => {
+  const at = (name: string) => new URL(`../public/kvetch/${name}`, import.meta.url), g = globalThis as any;
+  await import(at('wasm_exec.js').href);
+  const go = new g.Go(), { instance } = await WebAssembly.instantiate(readFileSync(at('kvetch.wasm')), go.importObject);
+  go.run(instance);
+  assert.equal(g.kvetchLoad(new Uint8Array(readFileSync(at('model.gguf')))), null);
+  let story = '';
+  assert.equal(g.kvetchGenerate('Once upon a time', { maxTokens: 12, temperature: 0, topK: 0, topP: 1, seed: 1 }, (b: Uint8Array) => { story += Buffer.from(b).toString(); }), null);
+  assert.match(story, /^, there was a little/);
+});
+
 test('thompson: agrees with RegExp', () => {
   for (const [p, s] of [['(a|b)*abb', 'babaabb'], ['(a|b)*abb', 'ab'], ['colou?r', 'color'], ['(0|1(01*0)*1)*', '1001'], ['(x+x+)+y', 'xxxxxxxx']])
     assert.equal((JsEngine.trace(p, s) as { trace?: { matched: boolean } }).trace?.matched, new RegExp(`^(?:${p})$`).test(s), `${p} on ${s}`);
